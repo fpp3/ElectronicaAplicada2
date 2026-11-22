@@ -1,0 +1,55 @@
+\chapter{Introducción}
+\label{sec:introduccion}
+
+En el presente trabajo práctico se aborda el diseño, simulación, implementación sobre circuito impreso (PCB) y
+caracterización experimental de un amplificador de potencia de audio en Clase AB complementaria, complementado con una
+etapa previa de control de tono activo de tres vías (Bajos, Medios y Altos).
+
+\section{Consignas Generales de la Cátedra}
+El objetivo formal establecido por la cátedra consiste en proyectar una etapa amplificadora de salida de audio que
+cumpla con las siguientes pautas de diseño:
+\begin{itemize}
+  \item \textbf{Potencia útil en la carga:} Capacidad de entregar una potencia activa eficaz sobre un parlante acústico
+    superior a los \SI{2}{\watt} ($P_L \ge \SI{2}{\watt}$).
+  \item \textbf{Tensión de alimentación:} Operación a partir de una fuente de continua partida simétrica de $\pm
+    \SI{15}{\volt}$.
+  \item \textbf{Topología de potencia:} Configuración en contrafase (\textit{push-pull}) en Clase AB con transistores
+    complementarios, provista de una red de polarización con compensación térmica para eliminar la distorsión por cruce
+    por cero y prevenir el embalamiento térmico.
+  \item \textbf{Preamplificación y linealidad:} Inclusión de un lazo de realimentación negativa mediante un amplificador
+    operacional para estabilizar la ganancia de tensión, fijar la impedancia de entrada.
+\end{itemize}
+
+\section{Propuesta: Control de Tono Activo}
+Con el propósito de otorgar un mayor valor agregado al proyecto, profundizar el estudio de filtros activos analógicos y
+permitir el acondicionamiento espectral de la señal de audio previo a la etapa de potencia, se optó por incorporar un
+bloque de control de tono activo de tres vías (Bajos, Medios y Altos).
+
+Dicho módulo se estructuró a partir de celdas activas Sallen-Key de segundo orden, las cuales permiten un control tonal
+continuo mediante resistencias variables de ajuste independientes acopladas a una etapa sumadora no inversora.
+
+\section{Estructura Funcional del Prototipo}
+A nivel general, el sistema implementado se estructura a partir de la interconexión de tres secciones principales: el control de tono activo, el amplificador de potencia y la carga acústica de salida, tal como se ilustra en el diagrama en bloques simbólico de la Figura~\ref{fig:diag_bloques_sistema}.
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/diag_bloques_sistema.tex}
+  \caption{Diagrama en bloques simbólico del sistema de audio implementado.}
+  \label{fig:diag_bloques_sistema}
+\end{figure}
+
+En detalle, el circuito se descompone en los siguientes bloques funcionales:
+\begin{enumerate}
+  \item \textbf{Control de Tono Activo de 3 Vías (Bajos, Medios y Altos):} Filtro activo reconfigurable para ajuste
+    espectral de Bajos, Medios y Altos antes de la etapa de potencia.
+  \item \textbf{Etapa de Ganancia de Tensión y Lazo de Realimentación:} Amplificador operacional que define la ganancia
+    de lazo cerrado, linealiza la respuesta global y acota el ancho de banda mediante un capacitor de compensación en
+    alta frecuencia.
+  \item \textbf{Red de Polarización Activa:} Fuentes de corriente complementarias encargadas de suministrar la corriente
+    estática y dinámica a las bases de los transistores de salida y un transistor en configuración de multiplicador de
+    $V_{BE}$ con acople térmico para compensar las variaciones.
+  \item \textbf{Etapa de Salida Complementaria y Disipación:} Transistores de potencia conectados en contrafase a la
+    carga a través de resistores de estabilización de emisor, montados sobre un disipador común de aluminio dimensionado
+    para régimen continuo.
+\end{enumerate}
+

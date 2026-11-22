@@ -1,0 +1,44 @@
+\chapter{Conclusiones}\label{sec:conclusiones}
+
+El desarrollo analítico, la simulación y la implementación experimental del amplificador de potencia de audio en Clase
+AB complementaria y del control de tono activo de 3 vías (Bajos, Medios y Altos) permitieron validar rigurosamente los
+fundamentos teóricos y las decisiones de diseño adoptadas para este trabajo práctico.
+
+En primer lugar, se justificó técnicamente la elección de los pares Darlington integrados TIP122 y TIP127 frente a
+transistores bipolares simples (como el par TIP41C/TIP42C). La elevada ganancia de corriente de los Darlington ($\beta
+\ge 1000$) redujo la exigencia de corriente de excitación de base en la condición de máxima potencia, permitiendo que el
+amplificador operacional TL082 opere dentro de su rango lineal sin requerir etapas excitadoras adicionales. En los
+ensayos experimentales con alimentación simétrica, la etapa de salida entregó una tensión senoidal máxima sin distorsión
+de $V_{o,pp} = \SI{23.50}{\volt}$ sobre la carga de ensayo ($R_L = \SI{6.0}{\ohm}$), alcanzando una potencia activa
+eficaz de $P_L = \SI{11.51}{\watt}$, cumpliendo con la meta de diseño fijada por la cátedra. Al sobreexcitar el sistema,
+la etapa recortó alcanzando $V_{o,pp} = \SI{23.80}{\volt}$, con un umbral positivo plano en $V_{\text{clip}+} =
++\SI{11.90}{\volt}$, coherente con la caída de saturación acumulada del operacional y la doble juntura de base-emisor
+del Darlington.
+
+En segundo lugar, se analizó el comportamiento de la polarización estática y la estabilidad térmica. El multiplicador de
+$V_{BE}$ con resistencias fijas fijó con gran exactitud la tension entre bases, con un error menor al $1\%$. El
+acoplamiento mecánico directo del transistor sensor BC337 sobre el disipador común de aluminio demostró una estabilidad
+térmica sobresaliente: tras 15 minutos continuos entregando máxima potencia y alcanzando el disipador una temperatura
+superficial estabilizada de $T_s = \SI{58.0}{\celsius}$ ($\Delta T = \SI{29.0}{\celsius}$ respecto a $T_{\text{amb}} =
+\SI{29.0}{\celsius}$), la corriente de reposo se mantuvo en apenas $I_{Q,\text{hot}} = \SI{14.75}{\milli\ampere}$, con
+un incremento marginal de $\Delta I_Q = \SI{0.45}{\milli\ampere}$ ($+3.15\%$), descartando cualquier riesgo de
+embalamiento térmico.
+
+En tercer lugar, mediante la determinación de las corrientes continuas suministradas por la fuente simétrica, se realizó
+el balance de potencias global del amplificador: la fuente suministró $P_S \approx \SI{23.76}{\watt}$, entregándose a la
+carga $P_L \approx \SI{9.01}{\watt}$, resultando un rendimiento del $\eta \approx 37.9\%$. Asimismo, a partir del salto
+térmico se corroboró que la resistencia térmica experimental del disipador resulta $R_{\theta sa,\text{exp}} \approx
+\SI{1.97}{\celsius/\watt}$, validando la selección dimensional del perfil extruido.
+
+En cuarto lugar, los ensayos dinámicos permitieron poner en evidencia la naturaleza reactiva de las cargas reales. La
+utilización inicial de un reóstato bobinado generó oscilaciones parásitas de alta frecuencia debidas a su inductancia
+serie no despreciable. La incorporación de la red Zobel y la sustitución por resistencias fijas permitieron estabilizar
+el lazo de realimentación, absorbiendo las reflexiones de alta frecuencia. Por su parte, la respuesta en frecuencia de
+la etapa de potencia presentó un ancho de banda con corte a $-3\,\mathrm{dB}$ en $f_p = \SI{43.50}{\kilo\hertz}$ y una
+atenuación a $\SI{20}{\kilo\hertz}$ de solo $-\SI{0.79}{\decibel}$, confirmando la eficacia de la red de compensación
+$R_f \parallel C_f$, la cual fijó asimismo la velocidad de respuesta en $SR \approx \SI{1.93}{\volt/\micro\second}$.
+
+Finalmente, la integración del filtro pasa-altos de entrada permitió atenuar el offset continuo de salida de a un nivel
+optimo de $\SI{21.8}{\milli\volt}$. La posterior caracterización del control de tono activo permitió corroborar el
+correcto funcionamiento de las celdas Sallen-Key.
+

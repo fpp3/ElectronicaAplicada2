@@ -1,0 +1,58 @@
+\begin{tikzpicture}[scale=0.9, every node/.style={transform shape}]
+  % Entrada general Vi
+  \draw (-7.0, 0) node[left] {$V_i$} to[short, -o] (-6.4, 0);
+  \draw (-6.4, 0) to[short] (-5.6, 0) coordinate (in_split) node[circ] {};
+
+  % Bloques de filtrado con coordenadas y dimensiones explicitas
+  \draw (-3.4, 2.4) node[draw, rectangle, minimum width=2.8cm, minimum height=1.1cm, align=center] (box_bass) {Sallen-Key LP\\(Bajos)};
+  \draw (-3.4, 0) node[draw, rectangle, minimum width=2.8cm, minimum height=1.1cm, align=center] (box_mid) {Pasa-banda + Inv.\\(Medios)};
+  \draw (-3.4, -2.4) node[draw, rectangle, minimum width=2.8cm, minimum height=1.1cm, align=center] (box_treble) {Sallen-Key HP\\(Altos)};
+
+  % Conexiones de entrada Vi hacia el borde izquierdo (.west) de cada bloque
+  \draw (in_split) to[short] (-5.6, 2.4) to[short] (box_bass.west);
+  \draw (in_split) to[short] (box_mid.west);
+  \draw (in_split) to[short] (-5.6, -2.4) to[short] (box_treble.west);
+
+  % Conexiones de salida de cada bloque hacia sus potenciometros
+  \draw (box_bass.east) to[short] (-1.4, 2.4)
+        to[vR, l=$P_1\ (\SI{500}{\kilo\ohm})$] (0.8, 2.4)
+        to[short] (1.6, 2.4);
+
+  \draw (box_mid.east) to[short] (-1.4, 0)
+        to[vR, l=$P_2\ (\SI{500}{\kilo\ohm})$] (0.8, 0)
+        to[short] (1.6, 0);
+
+  \draw (box_treble.east) to[short] (-1.4, -2.4)
+        to[vR, l=$P_3\ (\SI{500}{\kilo\ohm})$] (0.8, -2.4)
+        to[short] (1.6, -2.4);
+
+  % Bus vertical de suma ortogonal en x = 1.6
+  \draw (1.6, 2.4) to[short] (1.6, -2.4);
+  \draw (1.6, 0) node[circ] {};
+
+  % TL084 sumador no inversor centrado en (5.4, 0.49) de modo que su entrada (+) quede exactamente en y = 0
+  \draw (5.4, 0.49) node[op amp] (sum_opamp) {TL084};
+
+  % Conexion directa de bus_sum hacia la entrada no inversora (+) en y = 0
+  \draw (1.6, 0) to[short] (3.0, 0) coordinate (sum_node) node[circ] {}
+        to[short] (sum_opamp.+);
+
+  % Resistor Rp a masa desde el nodo sumador
+  \draw (sum_node) to[R, l_=$R_p\ (\SI{100}{\kilo\ohm})$] (3.0, -2.4) node[ground] {};
+
+  % Lazo de realimentacion (-) centrado sobre la entrada (-)
+  % sum_opamp.- está exactamente en (4.205, 0.98), subimos derecho verticalmente
+  \draw (sum_opamp.-) to[short] ++(0, 2.2) coordinate (fb_split) node[circ] {};
+  
+  % R1 hacia la izquierda a masa (centrada con respecto a fb_split)
+  \draw (fb_split) to[R, l_=$R_1\ (\SI{120}{\kilo\ohm})$] (2.2, 3.18)
+        to[short] (2.2, 2.18) node[ground] {};
+
+  % Rf hacia la derecha y cierre sobre la salida del operacional (centrada con respecto a fb_split)
+  \draw (fb_split) to[R, l=$R_f\ (\SI{470}{\kilo\ohm})$] (6.8, 3.18)
+        to[short] (7.6, 3.18)
+        to[short] (7.6, 0.49) coordinate (out_node);
+  
+  \draw (sum_opamp.out) to[short] (out_node) node[circ] {};
+  \draw (out_node) to[short, -o] (8.8, 0.49) node[right] {$V_{o,\text{tono}}$};
+\end{tikzpicture}

@@ -910,6 +910,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 171.45 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "7f0592ed-eb74-4d79-a272-74cab3094ddd")
 		)
@@ -992,6 +1003,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 105.41 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "81926f36-db63-4fc8-ae11-6d120618ecd9")
 		)
@@ -1063,6 +1085,17 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 143.51 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 143.51 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -1158,6 +1191,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 105.41 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "64516df9-5e4c-43a9-a524-6e97416a36cd")
 		)
@@ -1233,6 +1277,17 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 171.45 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 171.45 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -1328,6 +1383,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 143.51 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "f9a72c53-a2d7-420f-9dc2-341592334838")
 		)
@@ -1400,6 +1466,17 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 209.55 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 209.55 93.98 0)
 			(hide yes)
 			(show_name no)
@@ -1491,6 +1568,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 105.41 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "5258079f-cc00-4b10-aae4-7bc2ccc2b018")
 		)
@@ -1572,6 +1660,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 143.51 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "8d4442c5-eb77-4bf9-adf4-2ffea4192f33")
 		)
@@ -1643,6 +1742,17 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"
+			(at 171.45 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 171.45 88.9 0)
 			(hide yes)
 			(show_name no)

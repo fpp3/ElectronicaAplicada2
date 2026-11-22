@@ -1,0 +1,67 @@
+\chapter{Anexos}
+\label{sec:anexos}
+
+\section{Parámetros de las Hojas de Datos de los Componentes Principales}
+\label{subsec:anexo_datasheets}
+
+En el Cuadro~\ref{tab:datos_componentes} se resumen los parámetros límite y características
+eléctricas más relevantes extraídas de las hojas de datos oficiales de los dispositivos
+semiconductores empleados en el diseño.
+
+\begin{table}[!ht]
+  \centering
+  \caption{Parámetros nominales y máximos de los dispositivos semiconductores.}
+  \label{tab:datos_componentes}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{llcc}
+    \hline
+    \textbf{Dispositivo} & \textbf{Parámetro} & \textbf{Valor Nominal / Límite} & \textbf{Unidad} \\
+    \hline
+    \textbf{TIP122 / TIP127} & Tensión colector-emisor máxima ($V_{CEO}$) & $100$ & \si{\volt} \\
+    (Complementarios & Corriente continua de colector máxima ($I_C$) & $5.0$ & \si{\ampere} \\
+    Darlington TO-220) & Ganancia de corriente continua mínima ($\beta = h_{FE}$) & $1000$ (a $I_C = \SI{3}{\ampere}$) & --- \\
+    & Tensión base-emisor en saturación ($V_{BE,\text{sat}}$) & $2.5$ & \si{\volt} \\
+    & Potencia total disipable a $T_c = \SI{25}{\celsius}$ ($P_D$) & $65$ & \si{\watt} \\
+    & Resistencia térmica juntura-cápsula ($R_{\theta jc}$) & $1.92$ & \si{\celsius/\watt} \\
+    & Temperatura máxima de juntura ($T_{j,\max}$) & $150$ & \si{\celsius} \\
+    \hline
+    \textbf{TL082 / TL084} & Tensión de alimentación máxima ($V_{CC} - V_{EE}$) & $36$ ($\pm 18$) & \si{\volt} \\
+    (JFET Dual / Quad) & Corriente de polarización de entrada ($I_B$) & $30$ & \si{\pico\ampere} \\
+    & Velocidad de respuesta típica (\textit{Slew Rate}) & $13$ & \si{\volt/\micro\second} \\
+    & Producto Ganancia-Ancho de Banda ($GBW$) & $3.0$ & \si{\mega\hertz} \\
+    & Excursión máxima de tensión típica ($\pm 15\,\mathrm{V}$) & $\pm 13.5$ & \si{\volt} \\
+    \hline
+    \textbf{BC337 / BC327} & Tensión colector-emisor máxima ($V_{CEO}$) & $45$ & \si{\volt} \\
+    (BJT TO-92 Driver) & Corriente continua de colector máxima ($I_C$) & $800$ & \si{\milli\ampere} \\
+    & Ganancia de corriente continua típica ($\beta = h_{FE}$) & $250\text{ a }400$ & --- \\
+    & Tensión de saturación colector-emisor ($V_{CE,\text{sat}}$) & $0.7$ & \si{\volt} \\
+    \hline
+  \end{tabular}%
+  }
+\end{table}
+
+\section{Geometría y Datos Técnicos del Disipador de Aluminio}
+\label{subsec:anexo_disipador}
+
+El disipador térmico empleado consiste en un perfil extruido de aluminio natural
+(sin anodizado negro) cuyas características dimensionales fueron extraídas del archivo
+de diseño CAD \texttt{section\_heatsink\_cpu.dxf}:
+\begin{itemize}
+  \item \textbf{Ancho de la base:} $\SI{55.05}{\milli\meter}$.
+  \item \textbf{Altura total con aletas:} $\SI{27.15}{\milli\meter}$.
+  \item \textbf{Perímetro total de aletas de la sección:} $\SI{599.55}{\milli\meter} \approx \SI{60}{\centi\meter}$.
+  \item \textbf{Longitud del perfil de extrusión:} $\SI{60.00}{\milli\meter} = \SI{6.0}{\centi\meter}$.
+  \item \textbf{Área superficial de convección total:} $A_{\text{dis}} \approx \SI{380}{\centi\meter\squared} = \SI{0.038}{\meter\squared}$.
+  \item \textbf{Resistencia térmica calculada:} $R_{\theta sa} \approx \SI{2.56}{\celsius/\watt}$.
+  \item \textbf{Tipo de aislación eléctrica:} Almohadillas de silicona (\textit{sil-pads})
+  individuales por cápsula TO-220, complementadas con grasa siliconada de alta
+  conductividad térmica ($R_{\theta cs} \approx \SI{1.0}{\celsius/\watt}$).
+\end{itemize}
+
+\section{Diagrama Esquemático del Prototipo}
+\label{subsec:anexo_esquematico}
+
+A continuación se adjuntan las hojas del diagrama esquemático completo del prototipo implementado en KiCad Eeschema.
+
+\includepdf[pages=-,fitpaper=true]{sources/ampli.kicadproj/ampli.pdf}
+

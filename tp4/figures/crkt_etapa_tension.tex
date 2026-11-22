@@ -1,0 +1,40 @@
+\begin{tikzpicture}[scale=0.9, every node/.style={transform shape}]
+  % Amplificador Operacional TL082
+  \draw (0, 0) node[op amp] (opamp) {TL082};
+
+  % Entrada no inversora (+) con linea horizontal y terminal
+  \draw (opamp.+) to[short, -o] (-2.0, -0.49) node[left] {$V_i$};
+
+  % Salida del operacional hacia el nodo intermedio (sin punto, etiqueta sobre conductor)
+  \draw (opamp.out) to[short] (1.8, 0) coordinate (v_opamp_out)
+        node[above=0.12cm] {$V_{o,\text{opamp}}$}
+        to[short] (2.8, 0);
+
+  % Bloque Etapa de Salida Clase AB (centrado en y = 0)
+  \draw[thick] (2.8, -0.7) rectangle (6.0, 0.7);
+  \node[align=center, font=\footnotesize] at (4.4, 0) {\textbf{Etapa de Salida}\\Clase AB\\($A_i \gg 1,\ A_v \approx 1$)};
+
+  % Salida de potencia: conexion a RL y feedback en el mismo nodo
+  \draw (6.0, 0) to[short] (7.6, 0) coordinate (load_node);
+  \draw (load_node) node[circ] {} to[short, -o] (9.0, 0) node[right] {$V_o$};
+  \draw (load_node) to[R, l=$R_L\ (\SI{6}{\ohm})$] (7.6, -2.2) node[ground] {};
+  \draw (load_node) to[short] (7.6, 2.8) coordinate (fb_top_right);
+
+  % Red paralelo Rf || Cf con amplio espacio vertical entre ambos
+  \draw (fb_top_right) to[short] (6.2, 2.8) coordinate (par_split_right) node[circ] {};
+  \draw (par_split_right) to[short] (6.2, 3.8)
+        to[R, l_=$R_f\ (\SI{33}{\kilo\ohm})$] (1.6, 3.8)
+        to[short] (1.6, 2.8);
+  \draw (par_split_right) to[short] (6.2, 1.8)
+        to[C, l=$C_f\ (\SI{100}{\pico\farad})$] (1.6, 1.8)
+        to[short] (1.6, 2.8);
+  \draw (1.6, 2.8) coordinate (par_split_left) node[circ] {}
+        to[short] (-1.2, 2.8) coordinate (fb_node) node[circ] {};
+
+  % Conexion directa vertical hacia la entrada inversora (-)
+  \draw (fb_node) to[short] (opamp.-);
+
+  % Rama de R1 pasando por atras (izquierda) de la entrada no inversora Vi
+  \draw (fb_node) to[short] (-2.8, 2.8)
+        to[R, l_=$R_1\ (\SI{3.9}{\kilo\ohm})$] (-2.8, -1.8) node[ground] {};
+\end{tikzpicture}

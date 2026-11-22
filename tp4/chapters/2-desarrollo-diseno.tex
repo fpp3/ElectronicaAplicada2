@@ -1,0 +1,354 @@
+\chapter{Desarrollo Teórico y Diseño}
+\label{sec:desarrollo_diseno}
+
+En este capítulo se detallan de manera secuencial los fundamentos analíticos y los criterios de ingeniería adoptados
+para la especificación de la carga, la selección de los dispositivos semiconductores, el dimensionamiento de cada una de
+las etapas, el diseño del control de tono activo y el cálculo térmico del disipador de potencia.
+
+\section{Especificaciones de Carga y Excursión de Tensión}
+A partir de la consigna de entregar una potencia activa eficaz superior a los \SI{2}{\watt} con una alimentación
+simétrica de $\pm \SI{15}{\volt}$, se seleccionó como carga un parlante electrodinámico de impedancia nominal $R_L =
+\SI{6}{\ohm}$ y potencia admisible de \SI{10}{\watt}.
+
+Para transferir la potencia nominal completa de \SI{10}{\watt} sobre dicha carga, la amplitud de tensión senoidal pico
+requerida se determina con la siguiente ecuación:
+\begin{equation*}
+  V_{o,p,\text{ideal}} = \sqrt{2 \cdot P_L \cdot R_L} = \sqrt{2 \cdot \SI{10}{\watt} \cdot \SI{6}{\ohm}} \approx \SI{10.95}{\volt} \approx \SI{11}{\volt}
+\end{equation*}
+lo que demandaría una corriente máxima de pico en la carga de:
+\begin{equation*}
+  I_{o,p,\text{ideal}} = \frac{V_{o,p,\text{ideal}}}{R_L} = \frac{\SI{10.95}{\volt}}{\SI{6}{\ohm}} \approx \SI{1.83}{\ampere}
+\end{equation*}
+
+\section{Evaluación y Selección de la Tecnología de Potencia}
+Con una corriente de pico cercana a los \SI{1.8}{\ampere}, se evaluaron tres alternativas tecnológicas para la etapa de
+salida complementaria:
+\begin{enumerate}
+  \item \textbf{Transistores BJT:} Inicialmente se evaluó el empleo de transistores complementarios de media potencia,
+    tales como el par TIP41C (NPN) y TIP42C (PNP). No obstante, para corrientes de colector del orden de $I_C \approx
+    \SI{1.8}{\ampere}$, la ganancia de corriente $\beta$ decae drásticamente a valores comprendidos entre 15 y 30.  Bajo
+    esta condición, la corriente de excitación de base requerida sería:
+    \begin{equation*}
+      I_B \approx \frac{I_{o,p}}{\beta} \approx \frac{\SI{1.8}{\ampere}}{15} \approx \SI{120}{\milli\ampere}
+    \end{equation*}
+    Dado que un amplificador operacional convencional suministra como máximo entre $\SI{20}{\milli\ampere}$ y
+    $\SI{40}{\milli\ampere}$ antes de entrar en limitación interna de corriente, esta alternativa obligaba a incorporar
+    etapas excitadoras intermedias (\textit{drivers}), complejizando el circuito y aumentando el número de componentes.
+    Por este motivo, el uso de transistores BJT simples quedó descartado.
+  \item \textbf{Transistores MOSFET:} Presentan una impedancia de entrada prácticamente infinita en régimen estático.
+    Sin embargo, demandan una tensión umbral compuerta-fuente ($V_{GS}$) de conducción de entre $\SI{3.5}{\volt}$ y
+    $\SI{4.5}{\volt}$. En un amplificador alimentado con $\pm \SI{15}{\volt}$, esta caída reduce significativamente el
+    margen dinámico útil, limitando la excursión de salida a valores inferiores a $\pm \SI{9}{\volt}$ y degradando el
+    rendimiento térmico global.
+  \item \textbf{Pares Darlington integrados:} Integran en un único encapsulado dos transistores en cascada con
+    resistores de descarga y diodo de protección antiparalelo, garantizando una ganancia de corriente mínima del orden
+    de $\beta \ge 1000$ a $I_C = \SI{2}{\ampere}$.
+\end{enumerate}
+
+Adoptando la configuración Darlington con los transistores TIP122/TIP127, la corriente pico demandada a la etapa de
+excitación calculada a partir de la exigencia ideal completa ($P_L = \SI{10}{\watt}$,
+$I_{o,p,\text{ideal}} \approx \SI{1.83}{\ampere}$) se reduce sustancialmente a:
+\begin{equation*}
+  I_{B,\max,\text{ideal}} = \frac{I_{o,p,\text{ideal}}}{\beta_{\min}} \approx \frac{\SI{1.83}{\ampere}}{1000} \approx \SI{1.83}{\milli\ampere}
+\end{equation*}
+Este nivel de corriente es compatible con fuentes de corriente activas discretas de baja potencia y permite que el lazo
+de control sea excitado de forma lineal y holgada.
+
+\section{Selección del Amplificador Operacional}
+Para la etapa de ganancia de tensión y el lazo de realimentación se seleccionó el amplificador operacional de la familia
+TL08X. La elección responde a su difusión en aplicaciones de audio, su etapa de entrada con transistores de efecto de
+campo de juntura (JFET) que asegura una impedancia de entrada en continua del orden de $\SI{1000}{\giga\ohm}$, un
+producto ganancia-ancho de banda de $GBW = \SI{3}{\mega\hertz}$, una velocidad de respuesta típica de $SR =
+\SI{16}{\volt/\micro\second}$.
+
+\subsection{Límites de Salida}
+Si bien en condiciones típicas de baja carga el TL082 presenta una tensión de \textit{overhead} de saturación de
+$\approx \SI{1.5}{\volt}$, en el diseño de una etapa de potencia debe considerarse la peor condición operativa. De
+acuerdo con la hoja de datos del fabricante, con alimentación de $\pm \SI{15}{\volt}$, la tensión máxima de salida pico
+garantizada se reduce a $\pm \SI{10}{\volt}$ para una carga de $\SI{2}{\kilo\ohm}$ y $\pm \SI{12}{\volt}$ para
+$\SI{10}{\kilo\ohm}$.
+
+Por otra parte, la rama de salida introduce caídas de potencial en los resistores de emisor proporcional a la corriente:
+$V_{RE} = I_{o,p} \cdot R_E \approx \SI{1.83}{\ampere} \cdot \SI{0.1}{\ohm} \approx \SI{0.18}{\volt}$.
+
+Exigir este nivel de tensión al operacional bajo carga dinámica provocaría su saturación y un recorte de la
+señal. Por consiguiente, a fin de garantizar un funcionamiento lineal libre de distorsión frente a tolerancias de
+componentes y variaciones térmicas, se fijó como especificación nominal de salida una amplitud máxima de:
+\begin{equation*}
+  V_{o,p} = \SI{10}{\volt}
+\end{equation*}
+Con este valor, la potencia activa máxima eficaz transferida al parlante de \SI{6}{\ohm} es:
+\begin{equation*}
+  P_L = \frac{V_{o,p}^2}{2 R_L} = \frac{(\SI{10}{\volt})^2}{2 \cdot \SI{6}{\ohm}} = \frac{\SI{100}{\volt\squared}}{\SI{12}{\ohm}} \approx \SI{8.33}{\watt}
+\end{equation*}
+y la corriente de pico nominal resulta:
+\begin{equation*}
+  I_{o,p} = \frac{V_{o,p}}{R_L} = \frac{\SI{10}{\volt}}{\SI{6}{\ohm}} \approx \SI{1.67}{\ampere}
+\end{equation*}
+Esta potencia supera ampliamente la especificación requerida de \SI{2}{\watt}.
+
+\section{Etapa de Ganancia de Tensión y Lazo de Realimentación}
+La etapa de ganancia de tensión se resolvió mediante un amplificador operacional TL082 en configuración no inversora.
+Como se ilustra en el esquema de la Figura~\ref{fig:crkt_etapa_tension}, el lazo de realimentación negativa no se cierra
+directamente a la salida del operacional, sino que abraza a la etapa de potencia Clase AB completa, tomando la muestra
+de tensión directamente desde el nodo de salida común sobre la carga ($V_o$). De esta manera, el operacional compensa
+las caídas no lineales de las junturas de potencia y fija la ganancia del sistema.
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/crkt_etapa_tension.tex}
+  \caption{Esquema de la etapa de ganancia de tensión no inversora con realimentación.}
+  \label{fig:crkt_etapa_tension}
+\end{figure}
+
+El divisor de realimentación está compuesto por $R_1 = \SI{3.9}{\kilo\ohm}$ y $R_f = \SI{33}{\kilo\ohm}$, fijando una
+ganancia de tensión de:
+\begin{equation*}
+  A_v = 1 + \frac{R_f}{R_1} = 1 + \frac{\SI{33}{\kilo\ohm}}{\SI{3.9}{\kilo\ohm}} \approx 9.462\ \text{V/V} \equiv \SI{19.52}{\decibel}
+\end{equation*}
+Para obtener la excursión máxima sin distorsión de $V_{o,p} = \SI{10}{\volt}$, la tensión pico de entrada requerida en
+el amplificador es:
+\begin{equation*}
+  V_{i,p} = \frac{V_{o,p}}{A_v} = \frac{\SI{10}{\volt}}{9.462} \approx \SI{1.057}{\volt} \quad (V_{i,\text{rms}} \approx \SI{747}{\milli\volt})
+\end{equation*}
+
+\subsection{Filtrado de Entrada y Limitación de Ancho de Banda}
+A fin de evitar la amplificación de componentes de ruido fuera del rango audible sin atenuar las frecuencias del
+espectro sonoro, se incorporó un capacitor $C_f = \SI{100}{\pico\farad}$ en paralelo con el resistor de realimentación
+$R_f$.  Este componente establece un polo pasa-bajos de lazo cerrado a la frecuencia:
+\begin{equation*}
+  f_p = \frac{1}{2\pi \cdot R_f \cdot C_f} = \frac{1}{2\pi \cdot \SI{33}{\kilo\ohm} \cdot \SI{100}{\pico\farad}} \approx \SI{48.23}{\kilo\hertz}
+\end{equation*}
+A la frecuencia límite del rango audible (\SI{20}{\kilo\hertz}), la atenuación introducida es prácticamente
+imperceptible:
+\begin{equation*}
+  \Delta |A_v(\SI{20}{\kilo\hertz})|_{\text{dB}} = -10 \log_{10} \left[ 1 + \left( \frac{\SI{20}{\kilo\hertz}}{\SI{48.23}{\kilo\hertz}} \right)^2 \right] \approx -\SI{0.69}{\decibel}
+\end{equation*}
+mientras que para señales de radiofrecuencia e interferencias electromagnéticas ($f > \SI{100}{\kilo\hertz}$), la
+respuesta atenúa a razón de $\SI{-20}{\decibel/\text{década}}$.  Esto impide que perturbaciones transitorias provoquen
+distorsión por velocidad de respuesta (\textit{Slew Rate}) en el TL082.
+
+\section{Fuentes de Corriente Activas de Polarización}
+Para suministrar la corriente de polarización requerida por las bases de los Darlington con una elevada impedancia
+dinámica, se implementaron dos fuentes de corriente activas complementarias: una rama positiva con transistores PNP
+(BC327) y una rama negativa con transistores NPN (BC337). En la Figura~\ref{fig:crkt_fuente_corriente} se ilustra el
+esquema de la fuente positiva.
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/crkt_fuente_corriente.tex}
+  \caption{Esquema de la fuente de corriente activa.}
+  \label{fig:crkt_fuente_corriente}
+\end{figure}
+
+El circuito se basa en una topología autorregulada de dos transistores con sensado de tensión base-emisor:
+\begin{itemize}
+  \item El transistor de paso $Q_2$ posee en su emisor la resistencia de sensado $R_E = \SI{390}{\ohm}$ conectada al riel
+    positivo $+V_{CC} = +\SI{15}{\volt}$.
+  \item El transistor de control $Q_1$ tiene su juntura base-emisor conectada en paralelo sobre dicho resistor
+    ($V_{EB,Q_1} = I_o \cdot R_E$).
+  \item Cuando la corriente que drena la carga eleva la caída sobre $R_E$ hasta la tensión de conducción directa de $Q_1$
+    ($V_{EB} \approx \SI{0.67}{\volt}$), este transistor entra en conducción y deriva corriente hacia su colector,
+    elevando el potencial de base de $Q_2$ y limitando su conducción. Este lazo local estabiliza la corriente de salida
+    en:
+  \begin{equation*}
+    I_o = \frac{V_{EB,Q_1}}{R_E} \approx \frac{\SI{0.67}{\volt}}{\SI{390}{\ohm}} \approx \SI{1.72}{\milli\ampere}
+  \end{equation*}
+\end{itemize}
+La corriente constante $I_o \approx \SI{1.72}{\milli\ampere}$ se extrae por el colector de $Q_2$ hacia el nodo $+I_Q$,
+cubriendo la demanda máxima de excitación del Darlington superior ($I_{B,\max} \approx \SI{1.67}{\milli\ampere}$).
+
+\subsection{Cálculo y Dimensionamiento de \texorpdfstring{$R_{\text{bias}}$}{Rbias}}
+El resistor $R_{\text{bias}}$ conectado entre la base de $Q_2$ y masa cumple la función esencial de drenar la corriente
+inicial de polarización hacia tierra para cebar y mantener activo al transistor de paso, fijando su punto de trabajo en
+conducción activa.
+
+Para dimensionar dicho componente, se analiza la demanda de corriente de base del transistor de paso:
+\begin{equation*}
+  I_{B,Q_2} = \frac{I_o}{\beta_{\min,\text{BC327}}} \approx \frac{\SI{1.72}{\milli\ampere}}{100} \approx \SI{17.2}{\micro\ampere}
+\end{equation*}
+(siendo en condiciones típicas con $\beta \approx 250$ de tan solo $\approx \SI{6.9}{\micro\ampere}$).  A fin de
+asegurar un cebado instantáneo y dotar al lazo de una elevada inmunidad ante dispersiones térmicas y de ganancia sin
+penalizar innecesariamente el consumo estático, se establece un criterio de diseño donde la corriente de cebado drene un
+valor del orden de $\SI{1.37}{\milli\ampere}$ ($I_{\text{bias}} \gg I_{B,Q_2}$). Considerando la caída sobre la
+juntura emisor-base de $Q_1$ y la saturación del mismo:
+\begin{equation*}
+  R_{\text{bias}} = \frac{V_{CC} - V_{EB,Q_1} - V_{CE,\text{sat},Q_1}}{I_{\text{bias}}} \approx \frac{\SI{15}{\volt} - \SI{0.7}{\volt} - \SI{0.6}{\volt}}{\SI{1.37}{\milli\ampere}} \approx \SI{10}{\kilo\ohm}
+\end{equation*}
+Adoptando el valor comercial estándar $R_{\text{bias}} = \SI{10}{\kilo\ohm}$, la corriente estática de polarización
+resulta:
+\begin{equation*}
+  I_{\text{bias}} = \frac{\SI{13.7}{\volt}}{\SI{10}{\kilo\ohm}} = \SI{1.37}{\milli\ampere}
+\end{equation*}
+produciendo una disipación sobre cada resistor de apenas $P_{R_{\text{bias}}} = (\SI{1.37}{\milli\ampere})^2 \cdot
+\SI{10}{\kilo\ohm} \approx \SI{18.8}{\milli\watt}$.  Esta selección optimiza notablemente el consumo en reposo del
+módulo de polarización a solo $\approx \SI{41}{\milli\watt}$ entre ambas ramas activas, manteniendo plenamente
+garantizada la estabilidad del lazo de regulación.
+
+\section{Multiplicador de \texorpdfstring{$V_{BE}$}{VBE}}
+En la Figura~\ref{fig:crkt_etapa_salida_vbe} se expone el esquema del circuito multiplicador de $V_{BE}$, responsable de
+fijar la diferencia de potencial continua $\Delta V_{BB}$ entre los nodos de excitación de base de los transistores de
+potencia.
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/crkt_etapa_salida_vbe.tex}
+  \caption{Esquema del circuito multiplicador de $V_{BE}$.}
+  \label{fig:crkt_etapa_salida_vbe}
+\end{figure}
+
+El multiplicador de $V_{BE}$ está implementado mediante un transistor bipolar BC337 ($Q_1$) con resistencias $R_1 =
+\SI{10}{\kilo\ohm}$ entre colector y base, y $R_2 = \SI{3.3}{\kilo\ohm}$ entre base y emisor. La tensión impuesta
+entre las bases de los transistores de salida responde a:
+\begin{equation*}
+  V_{BB} \approx V_{BE} \left( 1 + \frac{R_1}{R_2} \right) \approx \SI{0.58}{\volt} \left( 1 + \frac{\SI{10}{\kilo\ohm}}{\SI{3.3}{\kilo\ohm}} \right) \approx \SI{2.35}{\volt}
+  \label{eq:vbe_mult}
+\end{equation*}
+
+Esta tensión polariza a las 4 junturas internas de los transistores Darlington en el límite de conducción directa,
+fijando una corriente de reposo que atraviesa las resistencias de emisor de la etapa de salida ($R_{E1} = R_{E2} = R_E = \SI{0.1}{\ohm}$) de:
+\begin{equation*}
+  I_Q \approx \SI{49}{\milli\ampere}
+\end{equation*}
+lo que produce una caída de potencial continua en bornes de cada resistencia de emisor de:
+\begin{equation*}
+  V_{RE} = I_Q \cdot R_E \approx \SI{49}{\milli\ampere} \cdot \SI{0.1}{\ohm} \approx \SI{4.9}{\milli\volt}
+\end{equation*}
+La disipación estática total en reposo de ambos transistores de potencia es:
+\begin{equation*}
+  P_{Q0,\text{total}} = 2 \cdot V_{CC} \cdot I_Q = 2 \cdot \SI{15}{\volt} \cdot \SI{49}{\milli\ampere} \approx \SI{1.47}{\watt}
+\end{equation*}
+representando apenas $\SI{0.735}{\watt}$ por cápsula.
+
+\subsection{Compensación Térmica de la Polarización}
+El transistor BC337 del multiplicador se encuentra acoplado mecánicamente de forma directa sobre el disipador térmico
+común donde se alojan los transistores TIP122 y TIP127. Al incrementarse la temperatura del conjunto por exigencia de la
+carga, la tensión $V_{BE}$ del transistor sensor disminuye con su coeficiente térmico negativo ($\approx
+-\SI{2}{\milli\volt/\celsius}$). En virtud de la relación dada por (\ref{eq:vbe_mult}), la tensión $V_{BB}$ se reduce
+automáticamente, contrarrestando la reducción de la barrera de potencial de las junturas de salida y estabilizando la
+corriente de reposo $I_Q$, lo que previene el fenómeno de embalamiento térmico.
+
+\section{Diseño del Control de Tono Activo de 3 Vías}
+Como propuesta de valor agregado para expandir la versatilidad del circuito, en la entrada se incorporó un control de
+tono activo de 3 vías (Bajos, Medios y Altos) basado en celdas Sallen-Key de segundo orden con componentes idénticos en
+cada rama ($R_1 = R_2 = R$ y $C_1 = C_2 = C = \SI{4.7}{\nano\farad}$). En la Figura~\ref{fig:crkt_celdas_ecualizador} se
+presenta el esquema del módulo.
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/crkt_celdas_ecualizador.tex}
+  \caption{Diagrama de las celdas activas Sallen-Key y etapa sumadora del control de tono de 3 vías.}
+  \label{fig:crkt_celdas_ecualizador}
+\end{figure}
+
+Para una celda Sallen-Key con polos idénticos, la frecuencia de corte angular responde a:
+\begin{equation}
+  f_c = \frac{1}{2\pi R C}
+\end{equation}
+Las tres vías se diseñaron de acuerdo con los siguientes criterios:
+\begin{enumerate}
+  \item \textbf{Canal de Bajos:} Adoptando $R = \SI{120}{\kilo\ohm}$ y $C = \SI{4.7}{\nano\farad}$:
+    \begin{equation*}
+      f_{c,\text{bajos}} = \frac{1}{2\pi \cdot \SI{120}{\kilo\ohm} \cdot \SI{4.7}{\nano\farad}} \approx \SI{282.2}{\hertz}
+    \end{equation*}
+  \item \textbf{Canal de Altos:} Adoptando $R = \SI{8.2}{\kilo\ohm}$ y $C = \SI{4.7}{\nano\farad}$:
+    \begin{equation*}
+      f_{c,\text{altos}} = \frac{1}{2\pi \cdot \SI{8.2}{\kilo\ohm} \cdot \SI{4.7}{\nano\farad}} \approx \SI{4.127}{\kilo\hertz}
+    \end{equation*}
+  \item \textbf{Canal de Medios:} Se implementó conectando en cascada un filtro pasa-altos con $f_{c1} =
+    \SI{282.2}{\hertz}$ ($R = \SI{120}{\kilo\ohm}$) y un filtro pasa-bajos con $f_{c2} = \SI{4.127}{\kilo\hertz}$ ($R =
+    \SI{8.2}{\kilo\ohm}$), seguido de una etapa inversora de ganancia unitaria para corregir el desfasaje angular y
+    asegurar la suma coherente en fase con las bandas laterales adyacentes.
+\end{enumerate}
+
+Las salidas de las tres ramas se vinculan a potenciómetros lineales (representados en el esquema como resistencias
+variables de ajuste $P_1$, $P_2$ y $P_3$) de $\SI{500}{\kilo\ohm}$, cuyos terminales convergen en un bus sumador
+conectado a la entrada no inversora del amplificador operacional TL084 configurado con una red no inversora de ganancia
+aproximada de $\approx \SI{13.8}{\decibel}$ ($1 + R_f/R_1$), permitiendo un amplio rango de realce y atenuación tonal
+independiente por canal.
+
+\section{Cálculo Térmico del Disipador de Potencia}
+
+\subsection{Disipación Máxima en Régimen Senoidal}
+En una etapa de potencia en contrafase Clase B/AB bajo régimen senoidal permanente, la potencia media disipada por cada
+transistor en función de la amplitud de tensión pico de salida es:
+\begin{equation}
+  P_{dQ} = \frac{V_{CC} V_{o,p}}{\pi R_L} - \frac{V_{o,p}^2}{4 R_L}
+  \label{eq:pdq_formula}
+\end{equation}
+Derivando e igualando a cero respecto a $V_{o,p}$, se determina que la condición de peor disipación ocurre a una
+amplitud intermedia de:
+\begin{equation*}
+  V_{o,p,\text{peor}} = \frac{2}{\pi} V_{CC} \approx 0.6366 \cdot \SI{15}{\volt} \approx \SI{9.55}{\volt}
+\end{equation*}
+La disipación máxima individual por transistor resulta:
+\begin{equation*}
+  P_{d,\max,Q} = \frac{V_{CC}^2}{\pi^2 R_L} = \frac{(\SI{15}{\volt})^2}{\pi^2 \cdot \SI{6}{\ohm}} \approx \SI{3.80}{\watt}
+\end{equation*}
+La disipación térmica total que debe transferir el disipador al ambiente es:
+\begin{equation*}
+  P_{d,\max,\text{total}} = 2 \cdot P_{d,\max,Q} \approx 2 \cdot \SI{3.80}{\watt} = \SI{7.60}{\watt}
+\end{equation*}
+A la amplitud de salida nominal ($V_{o,p} = \SI{10}{\volt}$), evaluando (\ref{eq:pdq_formula}):
+\begin{equation*}
+  P_{dQ}(\SI{10}{\volt}) = \frac{\SI{15}{\volt} \cdot \SI{10}{\volt}}{\pi \cdot \SI{6}{\ohm}} - \frac{(\SI{10}{\volt})^2}{4 \cdot \SI{6}{\ohm}} \approx \SI{3.79}{\watt}
+\end{equation*}
+lo que demuestra que la operación nominal a máxima excursión coincide con la condición de máximo estrés térmico.
+
+\subsection{Determinación de la Resistencia Térmica del Disipador}
+En la Figura~\ref{fig:geometria_disipador} se muestra el perfil geométrico de la sección transversal del disipador de
+aluminio natural extruido.
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/fig_geometria_disipador.tex}
+  \caption{Geometría transversal del perfil de disipador.}
+  \label{fig:geometria_disipador}
+\end{figure}
+
+Los parámetros geométricos del perfil son los siguientes:
+\begin{itemize}
+  \item Perímetro total de aletas de la sección transversal: $P_{\text{sección}} \approx \SI{599.55}{\milli\meter} \approx \SI{60}{\centi\meter}$.
+  \item Longitud física del perfil extruido: $L = \SI{60}{\milli\meter} = \SI{6}{\centi\meter}$.
+  \item Superficie de convección de las aletas:
+    \begin{equation*}
+      A_{\text{aletas}} = P_{\text{sección}} \cdot L = \SI{60}{\centi\meter} \cdot \SI{6}{\centi\meter} = \SI{360}{\centi\meter\squared}
+    \end{equation*}
+  \item Incorporando el área expuesta en los extremos de la base ($A_{\text{extremos}} \approx
+    \SI{20}{\centi\meter\squared}$), el área disipadora total disponible es $A_{\text{dis}} \approx
+    \SI{380}{\centi\meter\squared} = \SI{0.038}{\meter\squared}$.
+\end{itemize}
+
+Para perfiles extruidos de aluminio con terminación natural montados verticalmente bajo convección natural, la
+resistencia térmica disipador-ambiente responde a la correlación empírica:
+\begin{equation*}
+  R_{\theta sa} \approx \frac{50}{\sqrt{A_{\text{dis}} [\si{\centi\meter\squared}]}} \approx \frac{50}{\sqrt{380}} \approx \SI{2.56}{\celsius/\watt}
+\end{equation*}
+
+\subsection{Verificación del Margen Térmico de Juntura}
+El circuito térmico equivalente vincula la temperatura de juntura $T_j$ de los Darlington con la temperatura ambiente
+$T_a = \SI{25}{\celsius}$:
+\begin{itemize}
+  \item Resistencia térmica juntura-cápsula del TIP122/127 (TO-220): $R_{\theta jc} \approx \SI{1.92}{\celsius/\watt}$.
+  \item Resistencia cápsula-disipador (almohadilla y grasa siliconada): $R_{\theta cs} \approx \SI{1.0}{\celsius/\watt}$.
+  \item Resistencia disipador-ambiente: $R_{\theta sa} \approx \SI{2.56}{\celsius/\watt}$.
+\end{itemize}
+
+La elevación de temperatura en la superficie del disipador común es:
+\begin{equation*}
+  \Delta T_s = P_{d,\max,\text{total}} \cdot R_{\theta sa} = \SI{7.60}{\watt} \cdot \SI{2.56}{\celsius/\watt} \approx \SI{19.46}{\celsius}
+\end{equation*}
+alcanzando una temperatura de superficie de:
+\begin{equation*}
+  T_s = T_a + \Delta T_s = \SI{25}{\celsius} + \SI{19.46}{\celsius} \approx \SI{44.5}{\celsius}
+\end{equation*}
+La temperatura alcanzada en la juntura interna de cada transistor de potencia resulta:
+\begin{equation*}
+  T_j = T_s + P_{d,\max,Q} \cdot (R_{\theta jc} + R_{\theta cs}) = \SI{44.5}{\celsius} + \SI{3.80}{\watt} \cdot (\SI{1.92}{\celsius/\watt} + \SI{1.0}{\celsius/\watt}) \approx \SI{55.6}{\celsius}
+\end{equation*}
+Considerando que la temperatura máxima admisible de juntura según el fabricante es $T_{j,\max} = \SI{150}{\celsius}$, el
+diseño dispone de un margen térmico de seguridad de:
+\begin{equation*}
+  \text{Margen} = T_{j,\max} - T_j = \SI{150}{\celsius} - \SI{55.6}{\celsius} \approx \SI{94.4}{\celsius}
+\end{equation*}
+lo que asegura una operación confiable y segura durante ensayos continuos en el laboratorio.

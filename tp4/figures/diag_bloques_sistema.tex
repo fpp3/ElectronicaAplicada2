@@ -1,0 +1,25 @@
+\begin{tikzpicture}[
+    scale=0.92,
+    every node/.style={transform shape},
+    block/.style={draw, thick, rectangle, rounded corners=3pt, minimum width=3.4cm, minimum height=1.3cm, align=center, font=\small},
+    arrow/.style={->, >=stealth, thick}
+  ]
+
+  % Nodo de entrada
+  \node[left, font=\small] (in) at (-1.0, 0) {$V_i$};
+
+  % Bloque 1: Control de Tono
+  \node[block, fill=blue!5] (tone) at (1.4, 0) {\textbf{Control de Tono}\\Activo (3 Vías)};
+
+  % Bloque 2: Amplificador de Potencia
+  \node[block, fill=green!5] (amp) at (6.5, 0) {\textbf{Amplificador}\\de Potencia Clase AB};
+
+  % Bloque 3: Salida / Carga
+  \node[block, fill=orange!5] (load) at (11.4, 0) {\textbf{Carga de Salida}\\Parlante ($R_L = \SI{6}{\ohm}$)};
+
+  % Flechas de interconexion
+  \draw[arrow] (in) -- (tone.west);
+  \draw[arrow] (tone.east) -- node[above=0.08cm, font=\footnotesize] {$V_{\text{tono}}$} (amp.west);
+  \draw[arrow] (amp.east) -- node[above=0.08cm, font=\footnotesize] {$V_o$} (load.west);
+
+\end{tikzpicture}

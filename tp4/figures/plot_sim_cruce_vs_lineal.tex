@@ -1,0 +1,54 @@
+\begin{tikzpicture}
+  \begin{groupplot}[
+    group style={
+      group size=1 by 2,
+      vertical sep=1.4cm,
+      xlabels at=edge bottom
+    },
+    width=0.95\textwidth,
+    grid=both,
+    grid style={line width=.1pt, draw=gray!25},
+    major grid style={line width=.2pt, draw=gray!45}
+  ]
+    % Panel superior: 2 ciclos completos (0 a 2 ms)
+    \nextgroupplot[
+      height=5.2cm,
+      xmin=0, xmax=2.0,
+      ymin=-11, ymax=11,
+      ytick={-10, -5, 0, 5, 10},
+      ylabel={$v_o(t)$ [\unit{\volt}]},
+      title={\small (a) Respuesta temporal completa (dos ciclos a \SI{1}{\kilo\hertz})},
+      legend style={at={(0.98,0.96)}, anchor=north east, font=\scriptsize}
+    ]
+      \addplot[thick, color=red!80!black, dashed] table [x=time_ms, y=vout] {sources/data/data_tran_iqless.txt};
+      \addlegendentry{Clase B pura ($I_Q = \SI{0}{\milli\ampere}$)}
+
+      \addplot[very thick, color=blue!85!black] table [x=time_ms, y=vout] {sources/data/data_tran_iq.txt};
+      \addlegendentry{Clase AB ($I_Q \approx \SI{49}{\milli\ampere}$)}
+
+      \draw[gray, dotted] (axis cs:0,0) -- (axis cs:2.0,0);
+
+    % Panel inferior: Detalle ampliado en el cruce por cero
+    \nextgroupplot[
+      height=5.2cm,
+      xmin=0.495, xmax=0.515,
+      ymin=-0.6, ymax=0.6,
+      ytick={-0.4, -0.2, 0, 0.2, 0.4},
+      xlabel={Tiempo [\unit{\milli\second}]},
+      ylabel={$v_o(t)$ [\unit{\volt}]},
+      title={\small (b) Detalle ampliado en torno al cruce por cero (evidencia de la zona muerta en Clase B)},
+      legend style={at={(0.98,0.96)}, anchor=north east, font=\scriptsize}
+    ]
+      \addplot[very thick, color=red!80!black, dashed, mark=square*, mark size=1.2pt] table [x=time_ms, y=vout_claseB] {sources/data/data_tran_zoom_cruce.txt};
+      \addlegendentry{Clase B (zona muerta de cruce)}
+
+      \addplot[very thick, color=blue!85!black, mark=*, mark size=1.2pt] table [x=time_ms, y=vout_claseAB] {sources/data/data_tran_zoom_cruce.txt};
+      \addlegendentry{Clase AB (conducción continua)}
+
+      \draw[gray!70!black, dotted, thick] (axis cs:0.495, 0) -- (axis cs:0.515, 0);
+
+      % Anotacion de zona muerta
+      \draw[<->, >=stealth, red!80!black, thick] (axis cs:0.5035, 0.08) -- (axis cs:0.5072, 0.08);
+      \node[anchor=south, font=\scriptsize, color=red!80!black] at (axis cs:0.5053, 0.09) {Zona muerta $\approx \SI{3.7}{\micro\second}$};
+  \end{groupplot}
+\end{tikzpicture}

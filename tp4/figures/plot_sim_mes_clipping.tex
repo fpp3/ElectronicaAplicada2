@@ -1,0 +1,30 @@
+\begin{tikzpicture}
+  \begin{axis}[
+    width=0.95\textwidth,
+    height=7.5cm,
+    xmin=0, xmax=2.0,
+    ymin=-15, ymax=15,
+    ytick={-15, -10, -5, 0, 5, 10, 15},
+    grid=both,
+    grid style={line width=.1pt, draw=gray!25},
+    major grid style={line width=.2pt, draw=gray!45},
+    xlabel={Tiempo [\unit{\milli\second}]},
+    ylabel={Tensión de salida $v_o(t)$ [\unit{\volt}]},
+    legend style={at={(0.98,0.96)}, anchor=north east, font=\footnotesize}
+  ]
+    % Excursion nominal limpia
+    \addplot[very thick, color=blue!85!black] table [x=time_ms, y=vout] {sources/data/data_tran_iq.txt};
+    \addlegendentry{MES nominal sin recorte ($V_{o,p} = \SI{9.46}{\volt}$)}
+
+    % Sobreexcursion con recorte
+    \addplot[thick, color=red!80!black, dashed] table [x=time_ms, y=vout] {sources/data/data_tran_clipping.txt};
+    \addlegendentry{Sobreexcursión con saturación ($V_{i,p} = \SI{1.35}{\volt}$)}
+
+    % Rieles de saturacion
+    \draw[gray!70!black, dotted, thick] (axis cs:0, 12.48) -- (axis cs:2.0, 12.48);
+    \node[anchor=south west, font=\scriptsize, color=gray!80!black] at (axis cs:0.04, 12.5) {$V_{\text{sat}}^{+} \approx +\SI{12.5}{\volt}$};
+
+    \draw[gray!70!black, dotted, thick] (axis cs:0, -12.48) -- (axis cs:2.0, -12.48);
+    \node[anchor=north west, font=\scriptsize, color=gray!80!black] at (axis cs:0.04, -12.5) {$V_{\text{sat}}^{-} \approx -\SI{12.5}{\volt}$};
+  \end{axis}
+\end{tikzpicture}

@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EA2 TP4 - Asistente de Mediciones de Laboratorio (UTN-FRC)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.15);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --input-bg: #0f172a;
+      --input-border: #475569;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --card-border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --input-bg: #f8fafc;
+      --input-border: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.5rem;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .title-area h1 {
+      font-size: 1.6rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .title-area p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button, .btn {
+      background-color: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 500;
+      transition: all 0.15s ease-in-out;
+    }
+
+    button:hover, .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      color: #ffffff;
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+    .btn-danger:hover {
+      background-color: var(--danger);
+      color: white;
+    }
+
+    /* Live Sanity Alert Banner */
+    .alert-banner {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .status-card {
+      background: var(--bg);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      border-left: 4px solid var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .status-card.ok { border-left-color: var(--success); }
+    .status-card.warn { border-left-color: var(--warning); }
+    .status-card.err { border-left-color: var(--danger); }
+
+    .status-card .status-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .status-card .status-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .status-card .status-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.5rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .card-header span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .input-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .input-group label span.target {
+      font-family: var(--font-mono);
+      color: var(--accent);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      background-color: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text);
+      padding: 0.45rem 2rem 0.45rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      font-family: var(--font-mono);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-wrapper input:focus {
+      border-color: var(--accent);
+    }
+
+    .input-wrapper span.unit {
+      position: absolute;
+      right: 0.6rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Computed Output Boxes */
+    .calc-row {
+      background: var(--bg);
+      padding: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .calc-row .label {
+      color: var(--text-muted);
+    }
+
+    .calc-row .val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warning-bg); color: var(--warning); }
+    .badge-err { background: var(--danger-bg); color: var(--danger); }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--bg);
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    /* Checklist */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--bg);
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Modal / Code Box */
+    .latex-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .latex-modal.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 800px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .modal-box textarea {
+      width: 100%;
+      height: 320px;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 0.75rem;
+      border-radius: 6px;
+      resize: vertical;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        padding: 0;
+      }
+      .header-actions, .latex-modal, button {
+        display: none !important;
+      }
+      .card {
+        border: 1px solid #ccc;
+        page-break-inside: avoid;
+        box-shadow: none;
+      }
+      .alert-banner {
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-area">
+        <h1>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          Asistente de Mediciones de Laboratorio
+        </h1>
+        <p>TP4: Amplificador de Potencia de Audio Clase AB y Control de Tono | Electrónica Aplicada 2 (UTN-FRC)</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-theme" title="Alternar tema claro/oscuro">🌓 Tema</button>
+        <button id="btn-demo" class="btn" title="Rellenar con valores de referencia simulados">🧪 Cargar Simulados</button>
+        <button id="btn-clear" class="btn btn-danger" title="Borrar datos actuales">🗑️ Limpiar</button>
+        <button id="btn-export-json" class="btn">💾 Guardar JSON</button>
+        <button id="btn-import-json" class="btn">📂 Cargar JSON</button>
+        <input type="file" id="file-input" style="display:none;" accept=".json">
+        <button id="btn-latex" class="btn btn-primary">📑 Generar Cuadro LaTeX</button>
+      </div>
+    </header>
+
+    <!-- LIVE SANITY ALERT BANNER -->
+    <section class="alert-banner">
+      <div class="status-card" id="card-status-bias">
+        <div class="status-title">Punto de Reposo (IQ)</div>
+        <div class="status-val" id="disp-iq">-- mA</div>
+        <div class="status-sub" id="disp-iq-sub">Esperado: ~49 mA (Vre ~4.9 mV)</div>
+      </div>
+      <div class="status-card" id="card-status-offset">
+        <div class="status-title">Offset DC en Carga</div>
+        <div class="status-val" id="disp-offset">-- mV</div>
+        <div class="status-sub" id="disp-offset-sub">Límite seguro: &lt; ±10 mV</div>
+      </div>
+      <div class="status-card" id="card-status-mes">
+        <div class="status-title">Potencia Útil Máx. (RL=6Ω)</div>
+        <div class="status-val" id="disp-pl">-- W</div>
+        <div class="status-sub" id="disp-pl-sub">Exigido: &ge; 2 W (Teórico: 8.33 W)</div>
+      </div>
+      <div class="status-card" id="card-status-eta">
+        <div class="status-title">Rendimiento Neto (&eta;)</div>
+        <div class="status-val" id="disp-eta">-- %</div>
+        <div class="status-sub" id="disp-eta-sub">Teórico: 45.1% | Simulado: 46.0%</div>
+      </div>
+    </section>
+
+    <!-- MAIN MEASUREMENT GRIDS -->
+    <div class="grid">
+      <!-- 0. Setup y Calibración Inicial -->
+      <div class="card">
+        <div class="card-header">
+          <h2>0. Calibración Inicial del Banco</h2>
+          <span>Condiciones de ensayo</span>
+        </div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label>Tensión Fuente +VCC <span class="target">Ref: +15.0 V</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vcc" step="0.01" placeholder="15.00">
+              <span class="unit">V</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Tensión Fuente -VEE <span class="target">Ref: -15.0 V</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vee" step="0.01" placeholder="-15.00">
+              <span class="unit">V</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Reóstato Ajustado (RL) <span class="target">Ref: 6.00 Ω</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="rl" step="0.01" placeholder="6.00">
+              <span class="unit">Ω</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Temperatura Ambiente <span class="target">Ref: 23 °C</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="tamb" step="0.5" placeholder="23.0">
+              <span class="unit">°C</span>
+            </div>
+          </div>
+        </div>
+        <div class="calc-row">
+          <span class="label">Alimentación Bipolar Total (Vcc - Vee)</span>
+          <span class="val" id="calc-vtotal">-- V</span>
+        </div>
+      </div>
+
+      <!-- 1. Polarización DC y Punto de Reposo -->
+      <div class="card">
+        <div class="card-header">
+          <h2>1. Polarización Estática (Vi = 0 V)</h2>
+          <span>Sin señal | Multímetro DC</span>
+        </div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label>Tensión Offset DC (Vo) <span class="target">Ref: 0.1 mV</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vo_dc" step="0.01" placeholder="0.10">
+              <span class="unit">mV</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Caída sobre RE1 (TIP122) <span class="target">Ref: 4.9 mV</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vre_top" step="0.01" placeholder="4.90">
+              <span class="unit">mV</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Caída sobre RE2 (TIP127) <span class="target">Ref: 4.9 mV</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vre_bot" step="0.01" placeholder="4.90">
+              <span class="unit">mV</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Tensión Base Q206 (VB1) <span class="target">Ref: +1.18 V</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vb1" step="0.01" placeholder="1.18">
+              <span class="unit">V</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Tensión Base Q207 (VB2) <span class="target">Ref: -1.18 V</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vb2" step="0.01" placeholder="-1.18">
+              <span class="unit">V</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Caída en RE_fuente (390Ω) <span class="target">Ref: 670 mV</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vre_cs" step="1" placeholder="670">
+              <span class="unit">mV</span>
+            </div>
+          </div>
+        </div>
+        <div class="calc-row">
+          <span class="label">Tensión entre bases (VBB = VB1 - VB2):</span>
+          <span class="val" id="calc-vbb">-- V</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Corriente de Reposo Promedio (IQ = Vre / 0.1Ω):</span>
+          <span class="val" id="calc-iq">-- mA</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Corriente de Fuentes Activas (Io = Vbe / 390Ω):</span>
+          <span class="val" id="calc-io">-- mA</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Potencia Estática por Transistor (PdQ0 = Vcc · IQ):</span>
+          <span class="val" id="calc-pdq0">-- W</span>
+        </div>
+      </div>
+
+      <!-- 2. Ganancia Dinámica y Ancho de Banda -->
+      <div class="card">
+        <div class="card-header">
+          <h2>2. Ganancia de Tensión y Polo de Compensación</h2>
+          <span>Lazo cerrado | Senoidal</span>
+        </div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label>Vi pico a 1 kHz <span class="target">Ref: 1.00 V</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vi_gain" step="0.01" placeholder="1.00">
+              <span class="unit">Vp</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Vo pico a 1 kHz <span class="target">Ref: 9.46 V</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vo_gain" step="0.01" placeholder="9.46">
+              <span class="unit">Vp</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Frecuencia de Corte (-3dB) fp <span class="target">Ref: 48.2 kHz</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="fp_meas" step="0.1" placeholder="48.2">
+              <span class="unit">kHz</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Atenuación a 20 kHz <span class="target">Ref: -0.69 dB</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="att_20k" step="0.01" placeholder="-0.69">
+              <span class="unit">dB</span>
+            </div>
+          </div>
+        </div>
+        <div class="calc-row">
+          <span class="label">Ganancia de Tensión Lineal (Av = Vo / Vi):</span>
+          <span class="val" id="calc-av-lin">--</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Ganancia en Decibeles (Av = 20·log10(Vo/Vi)):</span>
+          <span class="val" id="calc-av-db">-- dB</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Error vs. Teórico (19.52 dB):</span>
+          <span class="val" id="calc-av-err">-- %</span>
+        </div>
+      </div>
+
+      <!-- 3. Máxima Excursión Simétrica y Rendimiento -->
+      <div class="card">
+        <div class="card-header">
+          <h2>3. Máxima Excursión Simétrica (MES)</h2>
+          <span>Carga RL = 6 Ω | 1 kHz senoidal</span>
+        </div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label>Vo pico máximo sin recorte <span class="target">Ref: 9.46 V</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vo_max" step="0.01" placeholder="9.46">
+              <span class="unit">Vp</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Corriente Fuente +ICC total <span class="target">Ref: 0.54 A</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="icc_max" step="0.01" placeholder="0.54">
+              <span class="unit">A</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Corriente Fuente -IEE total <span class="target">Ref: 0.54 A</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="iee_max" step="0.01" placeholder="0.54">
+              <span class="unit">A</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Nivel de Recorte Positivo (Vclip+) <span class="target">Ref: ~12.2 V</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="vclip_pos" step="0.1" placeholder="12.2">
+              <span class="unit">V</span>
+            </div>
+          </div>
+        </div>
+        <div class="calc-row">
+          <span class="label">Potencia Útil Máx. en la Carga (PL = Vo,p² / 2RL):</span>
+          <span class="val" id="calc-pl">-- W</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Potencia Consumida (PS = Vcc·Icc + |Vee|·Iee):</span>
+          <span class="val" id="calc-ps">-- W</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Rendimiento Energético Neto (η = PL / PS):</span>
+          <span class="val" id="calc-eta">-- %</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Overhead / Caída de Saturación (Vcc - Vo,p):</span>
+          <span class="val" id="calc-overhead">-- V</span>
+        </div>
+      </div>
+
+      <!-- 4. Velocidad de Respuesta (Slew Rate) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>4. Velocidad de Respuesta (Slew Rate)</h2>
+          <span>Escalón 1 kHz | Cursores 10% - 90%</span>
+        </div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label>Delta Tensión ΔV (10% a 90%) <span class="target">Ref: 7.56 V</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="sr_dv" step="0.01" placeholder="7.56">
+              <span class="unit">V</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Delta Tiempo Δt (trise) <span class="target">Ref: 0.82 µs</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="sr_dt" step="0.01" placeholder="0.82">
+              <span class="unit">µs</span>
+            </div>
+          </div>
+        </div>
+        <div class="calc-row">
+          <span class="label">Slew Rate Medido (SR = ΔV / Δt):</span>
+          <span class="val" id="calc-sr">-- V/µs</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Comparación con Teórico (10.0 V/µs):</span>
+          <span class="val" id="calc-sr-err">-- %</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Ancho de Banda a Plena Potencia (fmax = SR / 2πVp):</span>
+          <span class="val" id="calc-fpbw">-- kHz</span>
+        </div>
+      </div>
+
+      <!-- 5. Control de Tono Activo de 3 Vías -->
+      <div class="card">
+        <div class="card-header">
+          <h2>5. Control de Tono Activo (3 Vías)</h2>
+          <span>Filtros Sallen-Key y Sumador</span>
+        </div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label>Frecuencia Corte Bajos (fc,bajos) <span class="target">Ref: 282 Hz</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="fc_bajos" step="1" placeholder="282">
+              <span class="unit">Hz</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Frecuencia Corte Altos (fc,altos) <span class="target">Ref: 4.13 kHz</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="fc_altos" step="0.01" placeholder="4.13">
+              <span class="unit">kHz</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Realce Máximo a 100 Hz (Bass Boost) <span class="target">Ref: +12 dB</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="boost_bajos" step="0.1" placeholder="12.0">
+              <span class="unit">dB</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Realce Máximo a 10 kHz (Treble Boost) <span class="target">Ref: +11.5 dB</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="boost_altos" step="0.1" placeholder="11.5">
+              <span class="unit">dB</span>
+            </div>
+          </div>
+        </div>
+        <div class="calc-row">
+          <span class="label">Desviación en corte de Bajos:</span>
+          <span class="val" id="calc-err-bajos">-- %</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Desviación en corte de Altos:</span>
+          <span class="val" id="calc-err-altos">-- %</span>
+        </div>
+      </div>
+
+      <!-- 6. Ensayo Térmico y Estabilidad de IQ -->
+      <div class="card">
+        <div class="card-header">
+          <h2>6. Ensayo Térmico y Estabilidad</h2>
+          <span>15 min a plena potencia | Disipador 60mm</span>
+        </div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label>IQ Inicial en Frío (Tamb) <span class="target">Ref: 49.0 mA</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="iq_cold" step="0.1" placeholder="49.0">
+              <span class="unit">mA</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>IQ Final en Caliente (tras 15m) <span class="target">Ref: ~50.5 mA</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="iq_hot" step="0.1" placeholder="50.5">
+              <span class="unit">mA</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Temp. Superficie Disipador (Ts) <span class="target">Ref: 44.5 °C</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="ts_meas" step="0.1" placeholder="44.5">
+              <span class="unit">°C</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Potencia Disipada Promedio (Pd,total) <span class="target">Ref: 7.60 W</span></label>
+            <div class="input-wrapper">
+              <input type="number" id="pd_meas" step="0.1" placeholder="7.6">
+              <span class="unit">W</span>
+            </div>
+          </div>
+        </div>
+        <div class="calc-row">
+          <span class="label">Elevación Térmica (ΔT = Ts - Tamb):</span>
+          <span class="val" id="calc-deltat">-- °C</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Resistencia Térmica Medida Rθsa (ΔT / Pd):</span>
+          <span class="val" id="calc-rth">-- °C/W</span>
+        </div>
+        <div class="calc-row">
+          <span class="label">Variación de Reposo (ΔIQ = IQ,caliente - IQ,frío):</span>
+          <span class="val" id="calc-diq">-- mA</span>
+        </div>
+      </div>
+
+      <!-- 7. Checklist de Capturas y Oscilogramas -->
+      <div class="card full-width">
+        <div class="card-header">
+          <h2>7. Checklist de Evidencias y Registros del Laboratorio</h2>
+          <span>Fotos y capturas de osciloscopio requeridas por el informe</span>
+        </div>
+        <div class="checklist">
+          <label class="check-item"><input type="checkbox" id="chk-foto-pcb"> 📷 Foto PCB completa terminada</label>
+          <label class="check-item"><input type="checkbox" id="chk-foto-disipador"> 📷 Foto detalle montaje térmico (BC337 + TIPs)</label>
+          <label class="check-item"><input type="checkbox" id="chk-foto-setup"> 📷 Foto banco de ensayo y conexiones</label>
+          <label class="check-item"><input type="checkbox" id="chk-osc-cruce"> 📈 Oscilograma distorsión cruce Clase B (IQ=0)</label>
+          <label class="check-item"><input type="checkbox" id="chk-osc-lineal"> 📈 Oscilograma senoidal Clase AB lineal (1 kHz)</label>
+          <label class="check-item"><input type="checkbox" id="chk-osc-mes"> 📈 Oscilograma MES y recorte simétrico</label>
+          <label class="check-item"><input type="checkbox" id="chk-osc-sr"> 📈 Oscilograma respuesta escalón (Slew Rate)</label>
+          <label class="check-item"><input type="checkbox" id="chk-osc-fft"> 📈 Espectro armónico FFT (distorsión armónica)</label>
+          <label class="check-item"><input type="checkbox" id="chk-osc-parlante"> 📈 Comparativa carga reóstato 6Ω vs parlante real</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL LATEX EXPORTER -->
+    <div class="latex-modal" id="latex-modal">
+      <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="color:var(--accent);">Código LaTeX para Cuadro 3.2</h2>
+          <button id="btn-close-modal" class="btn">✖ Cerrar</button>
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-muted);">
+          Copia este bloque de código y reemplaza el entorno <code style="color:var(--accent);">\begin{table}</code> del Cuadro 3.2 en <code style="color:var(--accent);">chapters/3-simulacion-mediciones.tex</code>.
+        </p>
+        <textarea id="latex-code" readonly></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+          <button id="btn-copy-latex" class="btn btn-primary">📋 Copiar al Portapapeles</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- ESTADO Y REFERENCIAS TEÓRICAS ---
+    const THEORETICAL = {
+      av_db: 19.52,
+      fp: 48.23,
+      iq: 49.0,
+      vre: 4.90,
+      io: 1.72,
+      vo_max: 10.00,
+      pl: 8.33,
+      ps: 16.53,
+      eta: 45.1,
+      sr: 10.0,
+      fc_bajos: 282.2,
+      fc_altos: 4.13,
+      ts: 44.5
+    };
+
+    const SIMULATED = {
+      vcc: 15.0,
+      vee: -15.0,
+      rl: 6.0,
+      tamb: 23.0,
+      vo_dc: 0.106,
+      vre_top: 4.93,
+      vre_bot: 4.93,
+      vb1: 1.177,
+      vb2: -1.175,
+      vre_cs: 671,
+      vi_gain: 1.00,
+      vo_gain: 9.46,
+      fp_meas: 48.20,
+      att_20k: -0.69,
+      vo_max: 9.46,
+      icc_max: 0.54,
+      iee_max: 0.54,
+      vclip_pos: 12.2,
+      sr_dv: 7.56,
+      sr_dt: 0.82,
+      fc_bajos: 281.8,
+      fc_altos: 4.12,
+      boost_bajos: 12.0,
+      boost_altos: 11.5,
+      iq_cold: 49.25,
+      iq_hot: 50.40,
+      ts_meas: 44.5,
+      pd_meas: 7.6
+    };
+
+    // --- RECOLECCIÓN DE INPUTS ---
+    const inputs = [
+      'vcc', 'vee', 'rl', 'tamb', 'vo_dc', 'vre_top', 'vre_bot', 'vb1', 'vb2', 'vre_cs',
+      'vi_gain', 'vo_gain', 'fp_meas', 'att_20k', 'vo_max', 'icc_max', 'iee_max', 'vclip_pos',
+      'sr_dv', 'sr_dt', 'fc_bajos', 'fc_altos', 'boost_bajos', 'boost_altos', 'iq_cold', 'iq_hot',
+      'ts_meas', 'pd_meas'
+    ];
+
+    const checkboxes = [
+      'chk-foto-pcb', 'chk-foto-disipador', 'chk-foto-setup', 'chk-osc-cruce',
+      'chk-osc-lineal', 'chk-osc-mes', 'chk-osc-sr', 'chk-osc-fft', 'chk-osc-parlante'
+    ];
+
+    function getVal(id) {
+      const el = document.getElementById(id);
+      if (!el || el.value === '' || isNaN(parseFloat(el.value))) return null;
+      return parseFloat(el.value);
+    }
+
+    function setVal(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val !== null && val !== undefined ? val : '';
+    }
+
+    // --- CÁLCULOS EN TIEMPO REAL ---
+    function recalculate() {
+      const vcc = getVal('vcc') || 15.0;
+      const vee = getVal('vee') || -15.0;
+      const rl = getVal('rl') || 6.0;
+      const tamb = getVal('tamb') || 23.0;
+
+      // 0. Calibración
+      document.getElementById('calc-vtotal').textContent = (vcc - vee).toFixed(2) + ' V';
+
+      // 1. Reposo
+      const vreTop = getVal('vre_top');
+      const vreBot = getVal('vre_bot');
+      const voDc = getVal('vo_dc');
+      const vb1 = getVal('vb1');
+      const vb2 = getVal('vb2');
+      const vreCs = getVal('vre_cs');
+
+      let iqAvg = null;
+      if (vreTop !== null && vreBot !== null) {
+        iqAvg = ((vreTop / 0.1) + (vreBot / 0.1)) / 2;
+      } else if (vreTop !== null) {
+        iqAvg = vreTop / 0.1;
+      } else if (vreBot !== null) {
+        iqAvg = vreBot / 0.1;
+      }
+
+      if (iqAvg !== null) {
+        document.getElementById('calc-iq').textContent = iqAvg.toFixed(2) + ' mA';
+        document.getElementById('disp-iq').textContent = iqAvg.toFixed(1) + ' mA';
+        const cardBias = document.getElementById('card-status-bias');
+        cardBias.className = 'status-card ' + (iqAvg >= 35 && iqAvg <= 65 ? 'ok' : (iqAvg < 20 || iqAvg > 85 ? 'err' : 'warn'));
+      } else {
+        document.getElementById('calc-iq').textContent = '-- mA';
+        document.getElementById('disp-iq').textContent = '-- mA';
+      }
+
+      if (voDc !== null) {
+        document.getElementById('disp-offset').textContent = voDc.toFixed(2) + ' mV';
+        const cardOffset = document.getElementById('card-status-offset');
+        cardOffset.className = 'status-card ' + (Math.abs(voDc) < 10 ? 'ok' : (Math.abs(voDc) > 30 ? 'err' : 'warn'));
+      } else {
+        document.getElementById('disp-offset').textContent = '-- mV';
+      }
+
+      if (vb1 !== null && vb2 !== null) {
+        document.getElementById('calc-vbb').textContent = (vb1 - vb2).toFixed(3) + ' V';
+      } else {
+        document.getElementById('calc-vbb').textContent = '-- V';
+      }
+
+      if (vreCs !== null) {
+        const io = vreCs / 390;
+        document.getElementById('calc-io').textContent = io.toFixed(2) + ' mA';
+      } else {
+        document.getElementById('calc-io').textContent = '-- mA';
+      }
+
+      if (iqAvg !== null) {
+        const pdq0 = vcc * (iqAvg / 1000);
+        document.getElementById('calc-pdq0').textContent = pdq0.toFixed(3) + ' W';
+      } else {
+        document.getElementById('calc-pdq0').textContent = '-- W';
+      }
+
+      // 2. Ganancia Dinámica
+      const viGain = getVal('vi_gain');
+      const voGain = getVal('vo_gain');
+      if (viGain && voGain) {
+        const avLin = voGain / viGain;
+        const avDb = 20 * Math.log10(avLin);
+        document.getElementById('calc-av-lin').textContent = avLin.toFixed(2) + ' V/V';
+        document.getElementById('calc-av-db').textContent = avDb.toFixed(2) + ' dB';
+        const errAv = Math.abs((avDb - THEORETICAL.av_db) / THEORETICAL.av_db) * 100;
+        document.getElementById('calc-av-err').textContent = errAv.toFixed(2) + ' %';
+      } else {
+        document.getElementById('calc-av-lin').textContent = '--';
+        document.getElementById('calc-av-db').textContent = '-- dB';
+        document.getElementById('calc-av-err').textContent = '-- %';
+      }
+
+      // 3. MES y Rendimiento
+      const voMax = getVal('vo_max');
+      const iccMax = getVal('icc_max');
+      const ieeMax = getVal('iee_max');
+
+      let pl = null;
+      let ps = null;
+      let eta = null;
+
+      if (voMax !== null) {
+        pl = (voMax * voMax) / (2 * rl);
+        document.getElementById('calc-pl').textContent = pl.toFixed(2) + ' W';
+        document.getElementById('disp-pl').textContent = pl.toFixed(2) + ' W';
+        document.getElementById('calc-overhead').textContent = (vcc - voMax).toFixed(2) + ' V';
+
+        const cardMes = document.getElementById('card-status-mes');
+        cardMes.className = 'status-card ' + (pl >= 6.5 ? 'ok' : (pl >= 2.0 ? 'warn' : 'err'));
+
+        if (iccMax !== null && ieeMax !== null) {
+          ps = (vcc * iccMax) + (Math.abs(vee) * ieeMax);
+        } else {
+          // Estimación teórica si no se mide corriente de fuente
+          ps = (2 / Math.PI) * ((vcc * voMax) / rl) + 0.9;
+        }
+
+        if (ps > 0) {
+          eta = (pl / ps) * 100;
+          document.getElementById('calc-ps').textContent = ps.toFixed(2) + ' W';
+          document.getElementById('calc-eta').textContent = eta.toFixed(1) + ' %';
+          document.getElementById('disp-eta').textContent = eta.toFixed(1) + ' %';
+
+          const cardEta = document.getElementById('card-status-eta');
+          cardEta.className = 'status-card ' + (eta >= 40 && eta <= 55 ? 'ok' : 'warn');
+        }
+      } else {
+        document.getElementById('calc-pl').textContent = '-- W';
+        document.getElementById('disp-pl').textContent = '-- W';
+        document.getElementById('calc-ps').textContent = '-- W';
+        document.getElementById('calc-eta').textContent = '-- %';
+        document.getElementById('disp-eta').textContent = '-- %';
+        document.getElementById('calc-overhead').textContent = '-- V';
+      }
+
+      // 4. Slew Rate
+      const srdv = getVal('sr_dv');
+      const srdt = getVal('sr_dt');
+      if (srdv && srdt && srdt > 0) {
+        const sr = srdv / srdt;
+        document.getElementById('calc-sr').textContent = sr.toFixed(2) + ' V/µs';
+        const errSr = Math.abs((sr - THEORETICAL.sr) / THEORETICAL.sr) * 100;
+        document.getElementById('calc-sr-err').textContent = errSr.toFixed(1) + ' %';
+        if (voMax) {
+          const fpbw = (sr * 1e6) / (2 * Math.PI * voMax) / 1000;
+          document.getElementById('calc-fpbw').textContent = fpbw.toFixed(1) + ' kHz';
+        }
+      } else {
+        document.getElementById('calc-sr').textContent = '-- V/µs';
+        document.getElementById('calc-sr-err').textContent = '-- %';
+        document.getElementById('calc-fpbw').textContent = '-- kHz';
+      }
+
+      // 5. Control de Tono
+      const fcBajos = getVal('fc_bajos');
+      const fcAltos = getVal('fc_altos');
+      if (fcBajos) {
+        const errB = Math.abs((fcBajos - THEORETICAL.fc_bajos) / THEORETICAL.fc_bajos) * 100;
+        document.getElementById('calc-err-bajos').textContent = errB.toFixed(1) + ' %';
+      }
+      if (fcAltos) {
+        const errA = Math.abs((fcAltos - THEORETICAL.fc_altos) / THEORETICAL.fc_altos) * 100;
+        document.getElementById('calc-err-altos').textContent = errA.toFixed(1) + ' %';
+      }
+
+      // 6. Térmico
+      const ts = getVal('ts_meas');
+      const pd = getVal('pd_meas') || (pl ? (ps - pl) : 7.6);
+      const iqCold = getVal('iq_cold');
+      const iqHot = getVal('iq_hot');
+
+      if (ts !== null) {
+        const dt = ts - tamb;
+        document.getElementById('calc-deltat').textContent = dt.toFixed(1) + ' °C';
+        if (pd && pd > 0) {
+          const rth = dt / pd;
+          document.getElementById('calc-rth').textContent = rth.toFixed(2) + ' °C/W';
+        }
+      }
+      if (iqCold !== null && iqHot !== null) {
+        const diq = iqHot - iqCold;
+        document.getElementById('calc-diq').textContent = (diq >= 0 ? '+' : '') + diq.toFixed(2) + ' mA';
+      }
+
+      saveToStorage();
+    }
+
+    // --- PERSISTENCIA LOCAL STORAGE ---
+    function saveToStorage() {
+      const data = {};
+      inputs.forEach(id => data[id] = document.getElementById(id).value);
+      checkboxes.forEach(id => data[id] = document.getElementById(id).checked);
+      localStorage.setItem('ea2_tp4_lab_data', JSON.stringify(data));
+    }
+
+    function loadFromStorage() {
+      const raw = localStorage.getItem('ea2_tp4_lab_data');
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        inputs.forEach(id => { if (data[id] !== undefined) document.getElementById(id).value = data[id]; });
+        checkboxes.forEach(id => { if (data[id] !== undefined) document.getElementById(id).checked = data[id]; });
+      } catch (e) {
+        console.error('Error cargando localStorage', e);
+      }
+    }
+
+    // --- ACCIONES DE LA BARRA SUPERIOR ---
+    document.getElementById('btn-demo').addEventListener('click', () => {
+      Object.entries(SIMULATED).forEach(([k, v]) => setVal(k, v));
+      checkboxes.forEach(id => document.getElementById(id).checked = true);
+      recalculate();
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (!confirm('¿Deseas borrar todos los datos ingresados?')) return;
+      inputs.forEach(id => setVal(id, ''));
+      checkboxes.forEach(id => document.getElementById(id).checked = false);
+      localStorage.removeItem('ea2_tp4_lab_data');
+      recalculate();
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const data = {};
+      inputs.forEach(id => data[id] = document.getElementById(id).value);
+      checkboxes.forEach(id => data[id] = document.getElementById(id).checked);
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mediciones_tp4_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btn-import-json').addEventListener('click', () => {
+      document.getElementById('file-input').click();
+    });
+
+    document.getElementById('file-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = JSON.parse(evt.target.result);
+          inputs.forEach(id => { if (data[id] !== undefined) document.getElementById(id).value = data[id]; });
+          checkboxes.forEach(id => { if (data[id] !== undefined) document.getElementById(id).checked = data[id]; });
+          recalculate();
+          alert('Datos importados correctamente.');
+        } catch (err) {
+          alert('Archivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // --- TEMA CLARO/OSCURO ---
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const target = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('ea2_tp4_theme', target);
+    });
+
+    const savedTheme = localStorage.getItem('ea2_tp4_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    // --- GENERADOR DE LATEX ---
+    document.getElementById('btn-latex').addEventListener('click', () => {
+      const v_vi = getVal('vi_gain');
+      const v_vo = getVal('vo_gain');
+      const av_db = (v_vi && v_vo) ? (20 * Math.log10(v_vo / v_vi)).toFixed(2) : null;
+      const err_av = av_db ? Math.abs((parseFloat(av_db) - THEORETICAL.av_db) / THEORETICAL.av_db * 100).toFixed(2) : null;
+
+      const fp = getVal('fp_meas');
+      const err_fp = fp ? Math.abs((fp - THEORETICAL.fp) / THEORETICAL.fp * 100).toFixed(2) : null;
+
+      const vreTop = getVal('vre_top') || getVal('vre_bot');
+      const iq = vreTop ? (vreTop / 0.1).toFixed(1) : null;
+      const err_iq = iq ? Math.abs((parseFloat(iq) - THEORETICAL.iq) / THEORETICAL.iq * 100).toFixed(2) : null;
+
+      const vre = vreTop ? vreTop.toFixed(2) : null;
+      const err_vre = vre ? Math.abs((parseFloat(vre) - THEORETICAL.vre) / THEORETICAL.vre * 100).toFixed(2) : null;
+
+      const vreCs = getVal('vre_cs');
+      const io = vreCs ? (vreCs / 390).toFixed(2) : null;
+      const err_io = io ? Math.abs((parseFloat(io) - THEORETICAL.io) / THEORETICAL.io * 100).toFixed(2) : null;
+
+      const vomax = getVal('vo_max');
+      const err_vomax = vomax ? Math.abs((vomax - THEORETICAL.vo_max) / THEORETICAL.vo_max * 100).toFixed(2) : null;
+
+      const rl = getVal('rl') || 6.0;
+      const pl = vomax ? ((vomax * vomax) / (2 * rl)).toFixed(2) : null;
+      const err_pl = pl ? Math.abs((parseFloat(pl) - THEORETICAL.pl) / THEORETICAL.pl * 100).toFixed(2) : null;
+
+      const icc = getVal('icc_max');
+      const iee = getVal('iee_max');
+      const vcc = getVal('vcc') || 15.0;
+      const vee = getVal('vee') || -15.0;
+      const ps = (icc && iee) ? ((vcc * icc) + (Math.abs(vee) * iee)).toFixed(2) : (vomax ? ((2/Math.PI)*(vcc*vomax/rl) + 0.9).toFixed(2) : null);
+      const err_ps = ps ? Math.abs((parseFloat(ps) - THEORETICAL.ps) / THEORETICAL.ps * 100).toFixed(2) : null;
+
+      const eta = (pl && ps) ? ((parseFloat(pl) / parseFloat(ps)) * 100).toFixed(1) : null;
+      const err_eta = eta ? Math.abs((parseFloat(eta) - THEORETICAL.eta) / THEORETICAL.eta * 100).toFixed(2) : null;
+
+      const srdv = getVal('sr_dv');
+      const srdt = getVal('sr_dt');
+      const sr = (srdv && srdt) ? (srdv / srdt).toFixed(2) : null;
+      const err_sr = sr ? Math.abs((parseFloat(sr) - THEORETICAL.sr) / THEORETICAL.sr * 100).toFixed(2) : null;
+
+      const fcBajos = getVal('fc_bajos');
+      const err_fcBajos = fcBajos ? Math.abs((fcBajos - THEORETICAL.fc_bajos) / THEORETICAL.fc_bajos * 100).toFixed(2) : null;
+
+      const fcAltos = getVal('fc_altos');
+      const err_fcAltos = fcAltos ? Math.abs((fcAltos - THEORETICAL.fc_altos) / THEORETICAL.fc_altos * 100).toFixed(2) : null;
+
+      const ts = getVal('ts_meas');
+
+      function fmtCell(val, unit, isMath = true) {
+        if (!val) return '---';
+        return isMath ? `$\\SI{${val}}{${unit}}$` : `${val}`;
+      }
+
+      function fmtErr(val) {
+        if (!val) return '---';
+        return `${val}\\%`;
+      }
+
+      const latex = `\\begin{table}[!ht]
+  \\centering
+  \\caption{Comparación cuantitativa entre cálculos teóricos, simulación y mediciones experimentales.}
+  \\label{tab:contrastacion_experimental}
+  \\resizebox{\\linewidth}{!}{%
+  \\begin{tabular}{lcccc}
+    \\hline
+    \\textbf{Parámetro} & \\textbf{Teórico} & \\textbf{Simulado} & \\textbf{Medido} & \\textbf{Error Relativo (\\%)} \\\\
+    \\hline
+    Ganancia de tensión banda ($A_v$) & $\\SI{19.52}{\\decibel}$ & $\\SI{19.52}{\\decibel}$ & ${fmtCell(av_db, '\\decibel')} & ${fmtErr(err_av)} \\\\
+    Polo de compensación ($f_p$) & $\\SI{48.23}{\\kilo\\hertz}$ & $\\SI{48.20}{\\kilo\\hertz}$ & ${fmtCell(fp, '\\kilo\\hertz')} & ${fmtErr(err_fp)} \\\\
+    Corriente de reposo ($I_Q$) & $\\SI{49.0}{\\milli\\ampere}$ & $\\SI{49.25}{\\milli\\ampere}$ & ${fmtCell(iq, '\\milli\\ampere')} & ${fmtErr(err_iq)} \\\\
+    Caída sobre $R_E$ ($V_{RE}$) & $\\SI{4.90}{\\milli\\volt}$ & $\\SI{4.93}{\\milli\\volt}$ & ${fmtCell(vre, '\\milli\\volt')} & ${fmtErr(err_vre)} \\\\
+    Corriente de fuente activa ($I_o$) & $\\SI{1.72}{\\milli\\ampere}$ & $\\SI{1.72}{\\milli\\ampere}$ & ${fmtCell(io, '\\milli\\ampere')} & ${fmtErr(err_io)} \\\\
+    Tensión pico máxima no distorsionada ($V_{o,p}$) & $\\SI{10.00}{\\volt}$ & $\\SI{9.46}{\\volt}$ & ${fmtCell(vomax, '\\volt')} & ${fmtErr(err_vomax)} \\\\
+    Potencia máxima útil ($P_L$) & $\\SI{8.33}{\\watt}$ & $\\SI{7.46}{\\watt}$ & ${fmtCell(pl, '\\watt')} & ${fmtErr(err_pl)} \\\\
+    Potencia consumida de fuentes ($P_S$) & $\\SI{16.53}{\\watt}$ & $\\SI{16.20}{\\watt}$ & ${fmtCell(ps, '\\watt')} & ${fmtErr(err_ps)} \\\\
+    Rendimiento neto de la etapa ($\\eta$) & $45.1\\%$ & $46.0\\%$ & ${eta ? eta + '\\%' : '---'} & ${fmtErr(err_eta)} \\\\
+    Velocidad de respuesta ($SR$) & $\\SI{10.0}{\\volt/\\micro\\second}$ & $\\SI{9.22}{\\volt/\\micro\\second}$ & ${fmtCell(sr, '\\volt/\\micro\\second')} & ${fmtErr(err_sr)} \\\\
+    Corte de bajos del control de tono ($f_{c,\\text{bajos}}$) & $\\SI{282.2}{\\hertz}$ & $\\SI{281.8}{\\hertz}$ & ${fmtCell(fcBajos, '\\hertz')} & ${fmtErr(err_fcBajos)} \\\\
+    Corte de altos del control de tono ($f_{c,\\text{altos}}$) & $\\SI{4.13}{\\kilo\\hertz}$ & $\\SI{4.12}{\\kilo\\hertz}$ & ${fmtCell(fcAltos, '\\kilo\\hertz')} & ${fmtErr(err_fcAltos)} \\\\
+    Temperatura del disipador a régimen ($T_s$) & $\\SI{44.5}{\\celsius}$ & --- & ${fmtCell(ts, '\\celsius')} & --- \\\\
+    \\hline
+  \\end{tabular}%
+  }
+\\end{table}`;
+
+      document.getElementById('latex-code').value = latex;
+      document.getElementById('latex-modal').classList.add('active');
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      document.getElementById('latex-modal').classList.remove('active');
+    });
+
+    document.getElementById('btn-copy-latex').addEventListener('click', () => {
+      const code = document.getElementById('latex-code');
+      code.select();
+      navigator.clipboard.writeText(code.value).then(() => {
+        alert('¡Código LaTeX copiado al portapapeles!');
+      });
+    });
+
+    // --- EVENT LISTENERS ---
+    inputs.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', recalculate);
+    });
+
+    checkboxes.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', saveToStorage);
+    });
+
+    // Iniciar
+    loadFromStorage();
+    recalculate();
+  </script>
+</body>
+</html>

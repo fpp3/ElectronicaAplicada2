@@ -1,0 +1,4 @@
+Measurements for Transient Analysis
+p_load              =  7,45514e+00 from=  0,00000e+00 to=  3,00000e-03
+p_pos               =  -8,10104e+00 from=  0,00000e+00 to=  3,00000e-03
+p_neg               =  -8,10088e+00 from=  0,00000e+00 to=  3,00000e-03

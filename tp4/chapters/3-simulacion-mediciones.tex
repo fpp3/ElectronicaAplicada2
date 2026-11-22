@@ -1,0 +1,583 @@
+\chapter{Simulación y Ensayos Experimentales}
+En este capítulo se describe la verificación del amplificador de potencia y del control de tono activo mediante dos
+etapas: en primer lugar, la simulación detallada en el entorno KiCad / ngspice empleando modelos comerciales provistos
+por los fabricantes; en segundo lugar, el protocolo de ensayos experimentales sobre el circuito implementado, utilizando
+una carga de potencia resistiva regulable y el instrumental de laboratorio.
+
+\section{Simulación en ngspice}
+Para evaluar el comportamiento del circuito se utilizaron los modelos SPICE de los transistores Darlington TIP122 y
+TIP127 (onsemi), transistores bipolares de pequeña señal BC327 y BC337, y amplificadores operacionales TL082 y TL084
+(Texas Instruments).
+
+\subsection{Punto de Operación}
+Mediante la directiva de análisis de punto de operación estático \texttt{.op} se verificaron las tensiones nodales y las
+corrientes en reposo sin excitación ($V_i = \SI{0}{\volt}$). En el Cuadro~\ref{tab:punto_reposo_dc} se comparan los
+valores analíticos calculados en el Capítulo~\ref{sec:desarrollo_diseno} frente a los resultados obtenidos de la
+simulación.
+
+\begin{table}[!ht]
+  \centering
+  \caption{Punto de operación estático en reposo ($V_i = 0\,\mathrm{V}$, $R_L = 6\,\Omega$, $V = \pm 15 \si{\volt}$).}
+  \label{tab:punto_reposo_dc}
+  \resizebox{0.95\linewidth}{!}{%
+  \begin{tabular}{lccc}
+    \hline
+    \textbf{Parámetro} & \textbf{Valor Analítico} & \textbf{Valor Simulado} & \textbf{Unidad} \\
+    \hline
+    Tensión continua de salida ($V_{o,\text{DC}}$) & $0.00$ & $+0.106$ & \si{\milli\volt} \\
+    Tensión de base superior ($V_{B,\text{TIP122}}$) & $+1.45$ & $+1.177$ & \si{\volt} \\
+    Tensión de base inferior ($V_{B,\text{TIP127}}$) & $-1.45$ & $-1.175$ & \si{\volt} \\
+    Tensión entre bases ($V_{BB}$) & $2.35$ & $2.352$ & \si{\volt} \\
+    Corriente de salida de fuente de corriente ($I_o$) & $1.72$ & $1.72$ & \si{\milli\ampere} \\
+    Corriente de polarización ($I_{\text{bias}}$) & $1.37$ & $1.370$ & \si{\milli\ampere} \\
+    Corriente de reposo de emisor ($I_Q$) & $49.00$ & $49.25$ & \si{\milli\ampere} \\
+    Caída sobre resistores de emisor ($V_{RE}$) & $4.90$ & $4.93$ & \si{\milli\volt} \\
+    Corriente de base en reposo ($I_B$) & $0.110$ & $0.111$ & \si{\milli\ampere} \\
+    Potencia estática disipada por transistor ($P_{dQ0}$) & $0.735$ & $0.739$ & \si{\watt} \\
+    \hline
+  \end{tabular}%
+  }
+\end{table}
+
+Se observa una excelente relación entre el modelo analítico y la simulación. La tensión continua de \textit{offset} en
+bornes de la carga resulta menor a $\SI{110}{\micro\volt}$, lo que confirma un balance simétrico entre las ramas por la
+acción del lazo de realimentación del TL082. Asimismo, la corriente de salida de la fuente activa coincide rigurosamente
+con $I_o = V_{BE}/R_E \approx \SI{1.72}{\milli\ampere}$.
+
+\subsection{Distorsión por Cruce: Clase B vs. Clase AB}
+Para poner de manifiesto la acción del multiplicador de $V_{BE}$, se llevó a cabo una simulación en el dominio del
+tiempo (\texttt{.tran}) con una señal senoidal de entrada de \SI{1}{\kilo\hertz} bajo dos condiciones:
+\begin{enumerate}
+  \item \textbf{Operación en Clase B pura ($I_Q = 0$):} Se retiraron las fuentes de corriente, anulando la corriente de
+    polarización estática de las bases de los Darlington.
+  \item \textbf{Operación en Clase AB ($I_Q \approx \SI{49.25}{\milli\ampere}$):} Con el circuito completo en su
+    condición nominal ($V_{BB} \approx \SI{2.35}{\volt}$).
+\end{enumerate}
+
+En la Figura~\ref{fig:sim_cruce_vs_lineal} se presentan ambas respuestas en el nodo de salida sobre la carga de
+\SI{6}{\ohm}.
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/plot_sim_cruce_vs_lineal.tex}
+  \caption{Comparación de la forma de onda de salida: clase B y clase AB.}
+  \label{fig:sim_cruce_vs_lineal}
+\end{figure}
+
+El panel (a) muestra dos ciclos temporales completos donde ambas señales describen la oscilación de salida. En el panel
+(b), la ampliación detallada del cruce por cero en torno a $t = \SI{0.5}{\milli\second}$ revela la zona muerta de
+$\approx \SI{3}{\micro\second}$ en Clase B.
+
+Es importante destacar que en una etapa Clase B pura sin realimentación negativa, la zona muerta en la carga debería
+mantenerse nula durante todo el intervalo en que la señal no supere la barrera de potencial de las cuatro junturas de
+los transistores Darlington ($\pm 2 V_{BE} \approx \pm \SI{1.4}{\volt}$, es decir, una banda muerta de $\Delta V \approx
+\SI{2.8}{\volt}$). Sin embargo, la diferencia observada en la simulación es minúscula debido a que el amplificador
+operacional TL082, detecta la desconexión momentánea de los transistores y salta a máxima velocidad para forzar la
+conducción. De este modo, el operacional compensa casi la totalidad de la distorsión, reduciendo la zona muerta a una
+breve demora temporal de apenas $\approx \SI{3}{\micro\second}$, acotada por su velocidad de respuesta finita. La
+incorporación del multiplicador de $V_{BE}$ elimina incluso esta pequeña anomalía residual, garantizando un cruce por
+cero completamente lineal.
+
+\subsection{Máxima Excursión Simétrica y Régimen de Recorte}
+Excitando el amplificador a \SI{1}{\kilo\hertz} con una amplitud de entrada de $V_{i,p} = \SI{1.00}{\volt}$, la tensión
+de salida pico no distorsionada sobre la carga de \SI{6}{\ohm} alcanza:
+\begin{equation*}
+  V_{o,p} = \SI{9.458}{\volt} \quad (V_{o,\text{rms}} \approx \SI{6.688}{\volt})
+\end{equation*}
+lo que representa una potencia activa entregada a la carga de:
+\begin{equation*}
+  P_L = \frac{V_{o,p}^2}{2 R_L} = \frac{(\SI{9.458}{\volt})^2}{2 \cdot \SI{6}{\ohm}} \approx \SI{7.455}{\watt}
+\end{equation*}
+Al incrementar la tensión de entrada a $V_{i,p} = \SI{1.35}{\volt}$, el amplificador alcanza su límite dinámico y satura
+de forma simétrica contra los rieles de alimentación en $V_{\text{sat}} \approx \pm \SI{12.48}{\volt}$. En la
+Figura~\ref{fig:sim_mes_clipping} se grafican ambas respuestas superpuestas.
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/plot_sim_mes_clipping.tex}
+  \caption{Formas de onda de salida con excursion simetrica y con recorte.}
+  \label{fig:sim_mes_clipping}
+\end{figure}
+
+\subsection{Balance de Potencias y Rendimiento de la Etapa}
+Integrando las formas de onda de tensión y corriente en régimen permanente mediante la instrucción \texttt{.meas}:
+\begin{itemize}
+  \item Potencia media en la carga ($R_L = \SI{6}{\ohm}$): $P_L = \SI{7.455}{\watt}$.
+  \item Potencia media consumida del riel positivo ($+15\,\text{V}$): $P_{\text{pos}} = \SI{8.101}{\watt}$.
+  \item Potencia media consumida del riel negativo ($-15\,\text{V}$): $P_{\text{neg}} = \SI{8.101}{\watt}$.
+  \item Potencia total provista por la fuente simétrica:
+  \begin{equation*}
+    P_S = P_{\text{pos}} + P_{\text{neg}} = \SI{8.101}{\watt} + \SI{8.101}{\watt} = \SI{16.202}{\watt}
+  \end{equation*}
+\end{itemize}
+El rendimiento energético neto de la etapa de potencia resulta:
+\begin{equation*}
+  \eta = \frac{P_L}{P_S} = \frac{\SI{7.455}{\watt}}{\SI{16.202}{\watt}} \approx 46.01\%
+\end{equation*}
+
+\subsection{Respuesta en Frecuencia del Amplificador de Potencia}
+Aplicando una señal senoidal de pequeña señal a la entrada de la etapa de potencia y ejecutando un barrido en frecuencia
+entre \SI{1}{\hertz} y \SI{100}{\kilo\hertz} (\texttt{.ac dec 20 1 100k}), se obtuvo la curva de ganancia de tensión en
+función de la frecuencia graficada en la Figura~\ref{fig:sim_bode_amp}.
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/plot_sim_bode_amp.tex}
+  \caption{Diagrama de Bode de la etapa de potencia.}
+  \label{fig:sim_bode_amp}
+\end{figure}
+
+La ganancia en banda pasante es de \SI{19.52}{\decibel} ($A_v = 9.462\ \text{V/V}$). La frecuencia de corte superior a
+$-\SI{3}{\decibel}$ respecto a la banda plana se ubica en $f_p \approx \SI{48.2}{\kilo\hertz}$, coincidiendo con el polo
+determinado analíticamente a partir del capacitor $C_f = \SI{100}{\pico\farad}$ en paralelo con $R_f =
+\SI{33}{\kilo\ohm}$.
+
+\subsection{Caracterización en Frecuencia del Control de Tono de 3 Vías}
+La simulación de respuesta en frecuencia del control de tono activo permitió validar las curvas de transferencia de las
+celdas Sallen-Key. En la Figura~\ref{fig:sim_bode_eq} se ilustran las cuatro respuestas características del módulo:
+Respuesta Plana (Flat), Realce de Bajos (Bass Boost), Realce de Altos (Treble Boost) y Atenuación de Medios (Mid Scoop).
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/plot_sim_bode_eq.tex}
+  \caption{Curvas de respuesta en frecuencia del control de tono activo de 3 vías para diferentes configuraciones de las resistencias variables de ajuste.}
+  \label{fig:sim_bode_eq}
+\end{figure}
+
+Las curvas verifican que la celda de bajos opera por debajo de $f_{c,\text{bajos}} \approx \SI{282}{\hertz}$, la de
+altos actúa por encima de $f_{c,\text{altos}} \approx \SI{4.13}{\kilo\hertz}$, y la de medios introduce una selectividad
+de banda centrada entre ambas frecuencias con capacidad de realce y atenuación simétrica.
+
+\subsection{Respuesta al Escalón y Determinación del Slew Rate}
+Para corroborar la estabilidad transitoria frente a excitaciones abruptas, se aplicó un escalón de tensión de
+\SI{1}{\kilo\hertz} de $\SI{0}{\volt}$ a $\SI{1}{\volt}$ con flancos de subida de \SI{10}{\nano\second}. En la
+Figura~\ref{fig:sim_slew_rate} se expone la respuesta transitoria de salida en la carga.
+
+\begin{figure}[!ht]
+  \centering
+  \input{figures/plot_sim_slew_rate.tex}
+  \caption{Respuesta transitoria a señal escalón.}
+  \label{fig:sim_slew_rate}
+\end{figure}
+
+La señal de salida se eleva desde $\SI{0.95}{\volt}$ (10\%) hasta $\SI{8.51}{\volt}$ (90\%) en un tiempo de subida de
+$\Delta t = t_r \approx \SI{8.05}{\micro\second}$, determinando una velocidad de respuesta de lazo cerrado de:
+\begin{equation*}
+  SR = \frac{\Delta V}{\Delta t} \approx \frac{\SI{7.56}{\volt}}{\SI{8.05}{\micro\second}} \approx \SI{0.94}{\volt/\micro\second}
+\end{equation*}
+Esta velocidad de respuesta efectiva de la etapa de potencia se encuentra dominada por la acción estabilizadora del polo
+pasabajos introducido en el lazo de realimentación mediante $R_f \parallel C_f$ ($f_p \approx
+\SI{48.23}{\kilo\hertz}$), el cual limita deliberadamente la pendiente máxima ante excitaciones escalón para garantizar
+un amplio margen de estabilidad y prevenir oscilaciones parásitas. La forma de onda no exhibe sobreimpulsos ni
+oscilaciones, corroborando una respuesta con excelente comportamiento dinámico.
+
+\section{Ensayos Experimentales en Laboratorio}
+
+\subsection{Instrumental Utilizado y Configuración de Ensayo}
+Para la caracterización experimental en el laboratorio se empleó el siguiente equipamiento:
+\begin{itemize}
+  \item Fuente de alimentación partida de continua de $\pm 15\si{\volt}$.
+  \item Generador de funciones.
+  \item Osciloscopio digital.
+  \item Multímetros digitales.
+  \item Carga resistiva de potencia.
+  \item Red de compensación Zobel ($R_Z = \SI{10}{\ohm}$, $C_Z = \SI{100}{\nano\farad}$) conectada en paralelo con la carga.
+  \item Resistores de $R_{\text{sens}} = \SI{1.0}{\ohm}$ para el sensado (no permanente) de corriente de alimentacion.
+  \item Termocupla con termómetro digital de contacto.
+\end{itemize}
+
+A fin de caracterizar la etapa de potencia (ganancia dinámica, excursión máxima simétrica, saturación, velocidad de
+respuesta y ancho de banda) sin introducir alteraciones de la selectividad ni eventuales diferencias de ganancia de los
+filtros analógicos previos, para todas las pruebas del amplificador se desacopló temporalmente la salida del control de
+tono y se conectó la señal de excitación del generador directamente a la entrada de la etapa de potencia.
+
+\subsection{Implementación}
+En la Figura~\ref{fig:fotos_hardware} se presentan los registros fotográficos de la implementación física del prototipo,
+el acoplamiento térmico y la configuración del banco de ensayo.
+
+\begin{figure}[!ht]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{pictures/foto_pcb_completa.jpg}
+    \caption{Placa de la etapa de potencia y control de tono.}
+    \label{subfig:foto_pcb}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{pictures/foto_montaje_disipador.jpg}
+    \caption{Detalle del montaje sobre disipador de aluminio con transistor BC337 central.}
+    \label{subfig:foto_disipador}
+  \end{subfigure}
+  \vspace{0.3cm}
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{pictures/foto_setup_laboratorio.jpg}
+    \caption{Banco de ensayo en el laboratorio.}
+    \label{subfig:foto_setup}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{pictures/foto_filtro_desacoplo_offset.jpg}
+    \caption{Detalle del filtro desacoplo.}
+    \label{subfig:foto_filtro_offset}
+  \end{subfigure}
+  \caption{Implementación física del amplificador y banco de ensayo de laboratorio.}
+  \label{fig:fotos_hardware}
+\end{figure}
+
+Durante la integración inicial de los módulos se detectó una tensión continua residual indeseada de $\approx
+\SI{390}{\milli\volt}$ en bornes de la carga. El seguimiento de las señales reveló que el módulo de control de tono
+presentaba en su salida una tensión continua de $\approx \SI{39}{\milli\volt}$, originada en la tensión de desbalance de
+entrada ($V_{IO} \approx 6\text{ a }\SI{8}{\milli\volt}$) propia de la tecnología de los operacionales TL084,
+amplificada por la ganancia no inversora de la etapa sumadora ($A_v \approx 4.92$). Al estar el amplificador de potencia
+acoplado en continua ($A_{v,\text{DC}} \approx 9.46$), este offset se multiplicaba casi diez veces, drenando una
+corriente continua estática inaceptable de $\approx \SI{65}{\milli\ampere}$ sobre el parlante.
+
+Para resolver esta anomalía de forma limpia y definitiva, se intercaló en la entrada de la etapa de potencia una red de
+desacoplo de continua compuesta por un capacitor de $C = \SI{4.7}{\micro\farad}$ y una resistencia de polarización de $R
+= \SI{47}{\kilo\ohm}$ conectada a masa (apreciable en la Figura~\ref{subfig:foto_filtro_offset}). Esta red establece una
+frecuencia de corte inferior muy baja:
+\begin{equation*}
+  f_{c,\text{infrasónico}} = \frac{1}{2\pi R C} = \frac{1}{2\pi \cdot \SI{47}{\kilo\ohm} \cdot \SI{4.7}{\micro\farad}} \approx \SI{0.72}{\hertz}
+\end{equation*}
+la cual bloquea el nivel de continua proveniente de la etapa previa sin atenuar en absoluto el espectro audible ($>
+\SI{20}{\hertz}$), logrando reducir la tensión continua de salida en la carga de $\SI{390}{\milli\volt}$ a apenas
+$\SI{21.8}{\milli\volt}$ ($I_{\text{DC}} \approx \SI{3.6}{\milli\ampere}$), un valor completamente inocuo y seguro para
+cualquier transductor acústico.
+
+\subsection{Mediciones de continua}
+Con la entrada de señal conectada a masa ($V_i = \SI{0}{\volt}$) y en ausencia de excitación, se registraron las
+variables continuas del circuito:
+\begin{itemize}
+  \item \textbf{Tensión entre bases impuesta por el multiplicador:} Se registró $V_{B1} = +\SI{1.278}{\volt}$ (Base
+    TIP122) y $V_{B2} = -\SI{1.065}{\volt}$ (Base TIP127), resultando una diferencia interbase de:
+    \begin{equation*}
+      V_{BB} = V_{B1} - V_{B2} = \SI{1.278}{\volt} - (-\SI{1.065}{\volt}) = \SI{2.343}{\volt} \approx \SI{2.34}{\volt}
+    \end{equation*}
+    Este valor presenta una concordancia destacable frente al diseño analítico ($V_{BB} = \SI{2.35}{\volt}$), con un
+    error relativo de apenas $0.30\%$.
+  \item \textbf{Corriente de las fuentes activas complementarias:} Se midió una caída de tensión de
+    $\SI{610}{\milli\volt}$ sobre la resistencia de emisor de $\SI{390}{\ohm}$, lo que determina una corriente de
+    polarización de:
+    \begin{equation*}
+      I_o = \frac{\SI{610}{\milli\volt}}{\SI{390}{\ohm}} \approx \SI{1.564}{\milli\ampere}
+    \end{equation*}
+    corroborando el dimensionamiento analítico con una tolerancia menor al $\pm 10 \%$.
+  \item \textbf{Caída en resistores de emisor y corriente de reposo ($I_Q$):} Se midió una caída continua de
+    $V_{RE,\text{top}} = \SI{0.60}{\milli\volt}$ sobre el resistor de emisor superior ($R_{E1} = \SI{0.1}{\ohm}$) y
+    $V_{RE,\text{bot}} = \SI{0.20}{\milli\volt}$ sobre el inferior ($R_{E2} = \SI{0.1}{\ohm}$). El valor medio $V_{RE}
+    \approx \SI{0.40}{\milli\volt}$ establece una corriente de reposo estática en las ramas de potencia de:
+    \begin{equation}
+      I_{Q,\text{Darlington}} = \frac{V_{RE}}{R_E} = \frac{\SI{0.40}{\milli\volt}}{\SI{0.1}{\ohm}} = \SI{4.0}{\milli\ampere}
+    \end{equation}
+  \item \textbf{Corriente total de reposo del amplificador:} Insertando resistencias sensoras de $\SI{1}{\ohm}$ en las
+    líneas de alimentación, se determinó que la corriente total consumida de los rieles en reposo es de
+    $I_{Q,\text{cold}} = \SI{14.3}{\milli\ampere}$ a temperatura ambiente de $T_{\text{amb}} = \SI{29}{\celsius}$. Esta
+    corriente total engloba el consumo propio de reposo del amplificador operacional TL082 ($\approx
+    \SI{5}{\milli\ampere}$), las dos fuentes activas de corriente ($\approx \SI{3.1}{\milli\ampere}$), la rama del
+    multiplicador de $V_{BE}$ ($\approx \SI{1.4}{\milli\ampere}$) y las ramas Darlington ($\approx
+    \SI{4.0}{\milli\ampere}$), cerrando un balance estático coherente.
+\end{itemize}
+
+%\noindent\textbf{Discusión física sobre la corriente de reposo en silicio real:\\
+%Mientras que la simulación SPICE con modelos matemáticos ideales de nivel 1 arrojó $I_Q \approx \SI{49}{\milli\ampere}$,
+%el prototipo físico se ubica en $I_{Q,\text{Darlington}} \approx \SI{4.0}{\milli\ampere}$. Cada transistor Darlington
+%TIP122 y TIP127 integra dos junturas base-emisor en serie ($2 \times V_{BE}$) junto a resistencias monolíticas de
+%descarga. La característica de conducción $I_C(V_{BE})$ responde a una exponencial sumamente pronunciada: una variación
+%de tan solo $\approx \SI{25}{\milli\volt}$ en la barrera de conducción real desplaza la corriente estática en un orden
+%de magnitud sobre la región del codo. En la práctica, con $V_{BB} \approx \SI{2.34}{\volt}$ las junturas se encuentran
+%polarizadas fuera de la zona de corte (operación Clase AB), eliminando la distorsión de cruce con la ventaja adicional
+%de conferir un calentamiento nulo en reposo ($P_{dQ0} \approx \SI{58}{\milli\watt}$ por transistor).}
+
+\subsection{Carga resistiva pura}
+Durante los primeros ensayos se utilizó un reóstato ajustado en $\SI{6.0}{\ohm}$. Al exigir señales de gran
+excursión a frecuencias medias y altas, se detectaron oscilaciones parásitas de alta frecuencia superpuestas en las
+crestas de la forma de onda de salida.
+
+El análisis del comportamiento reveló que el reóstato bobinado posee una componente inductiva parásita serie
+significativa ($L_s$). A frecuencias audibles elevadas, la impedancia de carga vista por el amplificador se incrementa
+según $Z_L(j\omega) = R_L + j\omega L_s$. Esta impedancia inductiva introduce un adelanto de fase en la tensión respecto
+de la corriente que, al ingresar al lazo de realimentación negativa del amplificador operacional TL082, conduce a una
+inestabilidad transitoria durante los picos de conmutación de corriente.
+
+Para corroborar este fenómeno y estabilizar la respuesta:
+\begin{enumerate}
+  \item Se incorporó una red Zobel formada por un resistor de $R_Z = \SI{10}{\ohm}$ en
+    serie con un capacitor de $C_Z = \SI{100}{\nano\farad}$ en paralelo con los bornes de salida.
+  \item Se sustituyó el reóstato por un arreglo de dos resistencias de potencia de $\SI{12}{\ohm}$ en paralelo
+    ($R_L = \SI{6}{\ohm}$), eliminando la mayor parte de la inductancia parásita.
+\end{enumerate}
+%Si bien esta combinación estabilizó el amplificador, en las capturas a plena potencia se aprecia un pequeño remanente
+%oscilatorio confinado a la cresta negativa de la señal (Figura~\ref{fig:osc_mes_sin_recorte}), \textbf{el cual responde a la
+%menor velocidad de conmutación ($f_T$) del transistor PNP complementario TIP127 en relación al NPN TIP122 y a las
+%inductancias de los cables de conexión del banco de ensayo.}
+
+\subsection{Mediciones de alterna}
+
+\subsubsection{1. Ganancia Dinámica en Banda}
+Aplicando una señal senoidal de $f = \SI{1.0}{\kilo\hertz}$ con amplitud $V_{i,pp} = \SI{2.02}{\volt}$, se midió sobre
+la carga una tensión de salida de $V_{o,pp} = \SI{18.70}{\volt}$ como se exhibe en la Figura~\ref{fig:osc_ganancia},
+determinando la ganancia de tensión:
+\begin{equation*}
+  A_v = \frac{V_{o,pp}}{V_{i,pp}} = \frac{\SI{18.70}{\volt}}{\SI{2.02}{\volt}} \approx 9.257\ \text{V/V} \implies A_v|_{\text{dB}} \approx \SI{19.33}{\decibel}
+\end{equation*}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.60\linewidth]{images/osc_ganancia_plena_escala.png}
+  \caption{Formas de onda de entrada (CH2, cian) y salida (CH1, amarillo).}
+  \label{fig:osc_ganancia}
+\end{figure}
+
+\subsubsection{2. Máxima Excursión Simétrica y Potencia Útil ($P_L$)}
+Elevando la amplitud de excitación hasta el umbral previo a la saturación visible
+(Figura~\ref{fig:osc_mes_sin_recorte}), se obtuvo una excursión máxima de salida de $V_{o,pp} = \SI{23.50}{\volt}$, lo
+que equivale a una tensión pico de:
+\begin{equation*}
+  V_{o,p} = \frac{V_{o,pp}}{2} = \frac{\SI{23.50}{\volt}}{2} = \SI{11.75}{\volt} \quad (V_{o,\text{rms}} \approx \SI{8.31}{\volt})
+\end{equation*}
+La potencia activa eficaz entregada sobre la impedancia de carga de $R_L = \SI{6.0}{\ohm}$ resulta:
+\begin{equation*}
+  P_L = \frac{V_{o,p}^2}{2 R_L} = \frac{(\SI{11.75}{\volt})^2}{2 \cdot \SI{6.0}{\ohm}} = \frac{\SI{138.06}{\volt\squared}}{\SI{12.0}{\ohm}} \approx \mathbf{\SI{11.51}{\watt}}
+\end{equation*}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.60\linewidth]{images/osc_mes_sin_recorte.png}
+  \caption{Máxima excursión de salida senoidal sin distorsión por recorte.}
+  \label{fig:osc_mes_sin_recorte}
+\end{figure}
+
+\subsubsection{3. Consumo de corriente}
+Para registrar la forma de onda de corriente consumida de la fuente simétrica, se intercalaron resistores sensores de
+$R_{\text{sens}} = \SI{1.0}{\ohm}$ en serie con los rieles positivo y negativo. En la
+Figura~\ref{fig:osc_corrientes_rieles} se presentan las formas de onda registradas de corriente pulsante de
+media onda drenadas por cada rama de potencia. Ambas señales presentan un valor eficaz de $I_{\text{rms}} \approx
+\SI{800}{\milli\ampere}$. La presencia de estos resistores de $\SI{1.0}{\ohm}$ produjo una caída de tensión de $\approx
+\SI{1.7}{\volt}$ en los colectores en el instante de máxima corriente, reduciendo la alimentación efectiva en los
+colectores y limitando temporalmente la excursión máxima sin recorte a $V_{o,pp} = \SI{20.80}{\volt}$ ($V_{o,p} =
+\SI{10.40}{\volt}$, $P_{L,\text{sens}} \approx \SI{9.01}{\watt}$).
+
+\begin{figure}[!ht]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/osc_corriente_rail_positivo.png}
+    \caption{Corriente consumida del riel positivo $+V_{CC}$ ($V_{\text{rms}} = 787\,\mathrm{mV}$).}
+    \label{subfig:corriente_pos}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/osc_corriente_rail_negativo.png}
+    \caption{Corriente consumida del riel negativo $-V_{EE}$ ($V_{\text{rms}} = 787\,\mathrm{mV}$).}
+    \label{subfig:corriente_neg}
+  \end{subfigure}
+  \caption{Formas de onda de corriente pulsante de media onda.}
+  \label{fig:osc_corrientes_rieles}
+\end{figure}
+
+\subsubsection{4. Nivel de Recorte y Saturación}
+Al sobreexcitar el amplificador con $V_{i,pp} = \SI{2.64}{\volt}$ (Figura~\ref{fig:osc_mes_recorte}), la salida alcanza
+$V_{o,pp} = \SI{23.80}{\volt}$ ingresando en zona de saturación:
+\begin{itemize}
+  \item En el semiciclo positivo, la señal satura de forma nítida en $V_{\text{clip}+} = +\SI{11.90}{\volt}$. Comparado
+    con $+V_{CC} = +\SI{14.6}{\volt}$, el margen de saturación superior resulta $V_{\text{overhead}+} = \SI{14.6}{\volt}
+    - \SI{11.9}{\volt} = \SI{2.70}{\volt}$.
+  \item En el semiciclo negativo, la salida recorta en torno a $-\SI{11.9}{\volt}$, apreciándose el rebote de
+    conmutación de alta frecuencia analizado previamente en la red de carga.
+\end{itemize}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.60\linewidth]{images/osc_mes_recorte.png}
+  \caption{Forma de onda de salida en régimen de saturación.}
+  \label{fig:osc_mes_recorte}
+\end{figure}
+
+\subsubsection{5. Respuesta Transitoria y Slew Rate Efectivo ($SR$)}
+En la Figura~\ref{fig:osc_slew_rate}, la excitación con una señal escalón rápida determina una transición de salida de
+$\Delta Y = \SI{15.30}{\volt}$ con un tiempo de subida medido entre cursores de $t_r = \SI{7.92}{\micro\second}$. La
+velocidad de respuesta efectiva de la etapa de potencia resulta:
+\begin{equation*}
+  SR = \frac{\Delta V}{\Delta t} = \frac{\SI{15.30}{\volt}}{\SI{7.92}{\micro\second}} \approx \mathbf{\SI{1.93}{\volt/\micro\second}}
+\end{equation*}
+Este valor confirma que la velocidad de respuesta del amplificador no está limitada por el TL082 en lazo abierto
+($SR_{\text{opamp}} = \SI{13}{\volt/\micro\second}$), sino que se encuentra deliberadamente acotada por el polo
+dominante pasabajos de realimentación formado por $R_f \parallel C_f$ ($f_p \approx \SI{48.23}{\kilo\hertz}$),
+confiriendo estabilidad incondicional y protegiendo a la etapa contra ruidos transitorios de alta frecuencia.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.60\linewidth]{images/osc_slew_rate.png}
+  \caption{Respuesta transitoria de salida ante excitación escalón.}
+  \label{fig:osc_slew_rate}
+\end{figure}
+
+\subsubsection{6. Respuesta en Frecuencia y Ancho de Banda (FFT)}
+En los espectrogramas FFT de la Figura~\ref{subfig:fft_amp_fc}, el cursor ajustado a una atenuación de $\Delta \text{dB}
+= \SI{3.04}{\decibel}$ respecto a la fundamental marca una frecuencia de corte superior de $f_p =
+\mathbf{\SI{43.50}{\kilo\hertz}}$. Este registro experimental guarda una estrecha relación con el polo analítico
+impuesto por $C_f = \SI{100}{\pico\farad}$ ($f_{p,\text{teórico}} = \SI{48.23}{\kilo\hertz}$, error del $-9.8\%$).
+Asimismo, la atenuación medida en el límite del espectro audible humano a $f = \SI{20}{\kilo\hertz}$ fue de apenas
+$-\SI{0.79}{\decibel}$, asegurando una respuesta prácticamente plana en toda la banda sonora.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.70\linewidth]{images/osc_fft_amp_frecuencia_corte.jpg}
+  \caption{Determinación de frecuencia de corte a $-3\,\mathrm{dB}$ ($f_p = 43.50\,\mathrm{kHz}$).}
+  \label{subfig:fft_amp_fc}
+\end{figure}
+
+\subsection{Balance de Potencias, Rendimiento y Potencia Disipada}
+En los ensayos prácticos de etapas de potencia no es factible medir en forma directa la potencia instantánea disipada en
+las junturas colector-emisor de los transistores Darlington mediante instrumentos estándar, ya que requeriría la
+inserción invasiva de sensores de corriente en los colectores y la multiplicación matemática continua $v_{CE}(t) \cdot
+i_C(t)$. Para obtener este parámetro se aplicó el \textbf{principio de conservación de la energía}:
+\begin{equation}
+  P_S = P_L + P_{d,\text{total}} \implies P_{d,\text{total}} = P_S - P_L
+\end{equation}
+donde:
+\begin{itemize}
+  \item $P_S$ es la potencia continua total entregada por la fuente de alimentación simétrica:
+    \begin{align*}
+      P_S &= V_{CC} \cdot I_{CC} + |V_{EE}| \cdot I_{EE} \\
+          &= (\SI{14.6}{\volt} \cdot \SI{0.801}{\ampere}) + (\SI{15.2}{\volt} \cdot \SI{0.794}{\ampere}) \\
+          &= \SI{11.695}{\watt} + \SI{12.069}{\watt} \approx \mathbf{\SI{23.76}{\watt}}
+    \end{align*}
+  \item $P_L$ es la potencia activa útil entregada a la carga bajo la condición del ensayo de corriente ($V_{o,p} = \SI{10.40}{\volt}$ sobre $R_L = \SI{6.0}{\ohm}$):
+    \begin{equation*}
+      P_{L,\text{sens}} = \frac{V_{o,p}^2}{2 R_L} = \frac{(\SI{10.40}{\volt})^2}{2 \cdot \SI{6.0}{\ohm}} = \frac{\SI{108.16}{\volt\squared}}{\SI{12.0}{\ohm}} \approx \mathbf{\SI{9.01}{\watt}}
+    \end{equation*}
+\end{itemize}
+Por diferencia directa, la potencia disipada total internamente en el circuito resulta:
+\begin{equation*}
+  P_{d,\text{total}} = P_S - P_{L,\text{sens}} = \SI{23.76}{\watt} - \SI{9.01}{\watt} = \mathbf{\SI{14.75}{\watt}}
+\end{equation*}
+Descontando la pequeña potencia consumida por los circuitos de polarización y operacionales ($\approx \SI{0.5}{\watt}$),
+la disipación se reparte en partes prácticamente iguales entre los transistores complementarios de salida TIP122 y
+TIP127:
+\begin{equation*}
+  P_{dQ} \approx \frac{P_{d,\text{total}}}{2} = \frac{\SI{14.75}{\watt}}{2} \approx \mathbf{\SI{7.38}{\watt\ \text{por transistor}}}
+\end{equation*}
+El rendimiento o eficiencia del colector en este punto de operación resulta:
+\begin{equation*}
+  \eta = \frac{P_L}{P_S} = \frac{\SI{9.01}{\watt}}{\SI{23.76}{\watt}} \approx \mathbf{37.9\%}
+\end{equation*}
+
+\subsection{Caracterización del Control de Tono}
+A fin de validar experimentalmente la selectividad de las celdas activas Sallen-Key analizadas en el
+Capítulo~\ref{sec:desarrollo_diseno}, se inyectó una señal senoidal a la entrada del control de tono y se registraron
+las curvas de respuesta en frecuencia mediante el analizador FFT del osciloscopio Tektronix
+(Figura~\ref{fig:osc_fft_eq}):
+\begin{itemize}
+  \item \textbf{Celda de Bajos (Filtro Pasa-Bajos):} El oscilograma FFT registra una atenuación de $\SI{3.00}{\decibel}$
+    a una frecuencia de corte superior de $f_{c,\text{bajos}} = \SI{120}{\hertz}$ (Figura~\ref{subfig:fft_eq_lpf}), con
+    un rango dinámico de realce y atenuación de $\approx \pm \SI{4}{\decibel}$.
+  \item \textbf{Celda de Altos (Filtro Pasa-Altos):} La respuesta presenta su corte inferior a $-3\,\mathrm{dB}$ en
+    $f_{c,\text{altos}} \approx \SI{6.0}{\kilo\hertz}$ (Figura~\ref{subfig:fft_eq_hpf}) con una capacidad de control de
+    $\approx \pm \SI{4}{\decibel}$.
+  \item \textbf{Celda de Medios (Filtro Pasa-Banda):} El barrido espectral revela una respuesta selectiva con un ancho
+    de banda a $-3\,\mathrm{dB}$ de $\Delta X = BW = \SI{2.88}{\kilo\hertz}$ (Figura~\ref{subfig:fft_eq_bpf}),
+    delimitado entre $f_1 = \SI{360}{\hertz}$ y $f_2 = \SI{3.24}{\kilo\hertz}$. La frecuencia central geométrica
+    resulta:
+    \begin{equation*}
+      f_0 = \sqrt{f_1 \cdot f_2} = \sqrt{\SI{360}{\hertz} \cdot \SI{3240}{\hertz}} \approx \SI{1.08}{\kilo\hertz}
+    \end{equation*}
+    coincidiendo con notable precisión frente al centro de banda teórico de diseño fijado en $\SI{1.0}{\kilo\hertz}$
+    (error de apenas $8\%$).
+\end{itemize}
+
+\begin{figure}[!ht]
+  \centering
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/osc_fft_eq_lpf_fc.jpg}
+    \caption{Celda de bajos.}
+    \label{subfig:fft_eq_lpf}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/osc_fft_eq_hpf_fc.jpg}
+    \caption{Celda de altos.}
+    \label{subfig:fft_eq_hpf}
+  \end{subfigure}
+  \vspace{0.2cm}
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{images/osc_fft_eq_bpf_bw.jpg}
+    \caption{Celda de medios.}
+    \label{subfig:fft_eq_bpf}
+  \end{subfigure}
+  \caption{Caracterización espectral FFT de las tres celdas activas del control de tono.}
+  \label{fig:osc_fft_eq}
+\end{figure}
+
+\subsection{Comportamiento Térmico y Estabilidad de \texorpdfstring{$I_Q$}{IQ}}
+Para corroborar la eficacia del acoplamiento térmico entre el transistor sensor del multiplicador de $V_{BE}$ (BC337) y
+el disipador común extruido de aluminio de \SI{60}{\milli\meter}:
+\begin{itemize}
+  \item En frío a temperatura ambiente de $T_{\text{amb}} = \SI{29.0}{\celsius}$, se midió una corriente de reposo
+    estática global de $I_{Q,\text{cold}} = \SI{14.3}{\milli\ampere}$.
+  \item Se excitó el amplificador entregando máxima potencia continua sobre la carga resistiva durante más de 15 minutos
+    ininterrumpidos.
+  \item Se midió con la termocupla digital la temperatura en la superficie del disipador estabilizada a régimen en $T_s
+    = \SI{58.0}{\celsius}$, lo que representa un salto térmico de:
+    \begin{equation*}
+      \Delta T = T_s - T_{\text{amb}} = \SI{58.0}{\celsius} - \SI{29.0}{\celsius} = \SI{29.0}{\celsius}
+    \end{equation*}
+  \item Se interrumpió de inmediato la señal de entrada y se registró la corriente de reposo residual en caliente, obteniéndose:
+    \begin{equation*}
+      I_{Q,\text{hot}} = \mathbf{\SI{14.75}{\milli\ampere}}
+    \end{equation*}
+  \item La corriente de reposo experimentó un incremento ínfimo de tan solo:
+    \begin{equation*}
+      \Delta I_Q = I_{Q,\text{hot}} - I_{Q,\text{cold}} = \SI{14.75}{\milli\ampere} - \SI{14.30}{\milli\ampere} = \SI{0.45}{\milli\ampere} \quad (+3.15\%)
+    \end{equation*}
+    Este comportamiento confirma que el acoplamiento mecánico del BC337 montado contra el disipador compensa rigurosamente el coeficiente térmico negativo de las junturas de los transistores de potencia ($-2\,\mathrm{mV/^\circ C}$ por juntura), anulando de forma concluyente cualquier riesgo de embalamiento térmico (\textit{thermal runaway}).
+  \item A partir de la potencia disipada total determinada por balance energético ($P_{d,\text{total}} = \SI{14.75}{\watt}$) y el salto térmico registrado ($\Delta T = \SI{29.0}{\celsius}$), se deduce la resistencia térmica experimental del disipador de aluminio montado:
+    \begin{equation*}
+      R_{\theta sa,\text{exp}} = \frac{\Delta T}{P_{d,\text{total}}} = \frac{\SI{29.0}{\celsius}}{\SI{14.75}{\watt}} \approx \SI{1.97}{\celsius/\watt}
+    \end{equation*}
+    Este valor presenta una concordancia destacada frente a las especificaciones del fabricante para perfiles de aluminio extruido de \SI{60}{\milli\meter} en convección natural ($R_{\theta sa} \approx 2.0\text{ a }\SI{2.5}{\celsius/\watt}$), validando la capacidad térmica del disipador seleccionado.
+\end{itemize}
+
+\subsection{Tabla Comparativa de Resultados: Teórico vs. Simulado vs. Medido}
+En el Cuadro~\ref{tab:contrastacion_experimental} se resume la contrastación cuantitativa integral del sistema.
+
+\begin{table}[!ht]
+  \centering
+  \caption{Comparación cuantitativa entre cálculos teóricos, simulación y mediciones experimentales.}
+  \label{tab:contrastacion_experimental}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lcccc}
+    \hline
+    \textbf{Parámetro} & \textbf{Teórico} & \textbf{Simulado} & \textbf{Medido} & \textbf{Error Relativo (\%)} \\
+    \hline
+    Ganancia de tensión en banda ($A_v$) & $\SI{19.52}{\decibel}$ & $\SI{19.52}{\decibel}$ & $\SI{19.33}{\decibel}$ & $-2.17\%$ \\
+    Polo de compensación ($f_p$) & $\SI{48.23}{\kilo\hertz}$ & $\SI{48.20}{\kilo\hertz}$ & $\SI{43.50}{\kilo\hertz}$ & $-9.81\%$ \\
+    Atenuación a $\SI{20}{\kilo\hertz}$ & $-\SI{0.70}{\decibel}$ & $-\SI{0.70}{\decibel}$ & $-\SI{0.79}{\decibel}$ & $+12.86\%$ \\
+    Tensión interbase ($V_{BB}$) & $\SI{2.35}{\volt}$ & $\SI{2.352}{\volt}$ & $\SI{2.343}{\volt}$ & $-0.30\%$ \\
+    Corriente de fuente activa ($I_o$) & $\SI{1.72}{\milli\ampere}$ & $\SI{1.72}{\milli\ampere}$ & $\SI{1.56}{\milli\ampere}$ & $-9.30\%$ \\
+    Corriente de reposo Darlington ($I_{Q,\text{Darlington}}$) & $\SI{49.0}{\milli\ampere}$ & $\SI{49.25}{\milli\ampere}$ & $\SI{4.00}{\milli\ampere}$ & ---$^{\dagger}$ \\
+    Caída sobre $R_E$ ($V_{RE}$) & $\SI{4.90}{\milli\volt}$ & $\SI{4.93}{\milli\volt}$ & $\SI{0.40}{\milli\volt}$ & ---$^{\dagger}$ \\
+    Corriente de reposo total ($I_{Q,\text{cold}}$) & $\approx \SI{58}{\milli\ampere}$ & $\SI{58.3}{\milli\ampere}$ & $\SI{14.30}{\milli\ampere}$ & ---$^{\dagger}$ \\
+    Tensión pico máxima no distorsionada ($V_{o,p}$) & $\SI{10.00}{\volt}$ & $\SI{9.46}{\volt}$ & $\SI{11.75}{\volt}$ & $+17.50\%$ \\
+    Potencia máxima útil ($P_L$, $R_L = \SI{6}{\ohm}$) & $\SI{8.33}{\watt}$ & $\SI{7.46}{\watt}$ & $\SI{11.51}{\watt}$ & $+38.17\%$ \\
+    Potencia provista por la fuente ($P_S$) & $\SI{17.20}{\watt}$ & $\SI{16.20}{\watt}$ & $\SI{23.76}{\watt}$ & $+38.14\%$ \\
+    Potencia disipada total ($P_d$) & $\SI{8.87}{\watt}$ & $\SI{8.74}{\watt}$ & $\SI{14.75}{\watt}$ & $+66.29\%$ \\
+    Rendimiento energético ($\eta$) & $48.4\%$ & $46.0\%$ & $37.9\%$ & $-21.7\%$ \\
+    Velocidad de respuesta ($SR$) & $\approx \SI{1.0}{\volt/\micro\second}$ & $\SI{0.94}{\volt/\micro\second}$ & $\SI{1.93}{\volt/\micro\second}$ & $+93.0\%$ \\
+    Corte de bajos del control de tono ($f_{c,\text{bajos}}$) & $\SI{282.2}{\hertz}$ & $\SI{281.8}{\hertz}$ & $\SI{120.0}{\hertz}$ & $-57.48\%$ \\
+    Corte de altos del control de tono ($f_{c,\text{altos}}$) & $\SI{4.13}{\kilo\hertz}$ & $\SI{4.12}{\kilo\hertz}$ & $\approx \SI{6.0}{\kilo\hertz}$ & $+45.28\%$ \\
+    Frecuencia central medios ($f_0$) & $\SI{1.00}{\kilo\hertz}$ & $\SI{1.02}{\kilo\hertz}$ & $\SI{1.08}{\kilo\hertz}$ & $+8.00\%$ \\
+    Temperatura del disipador a régimen ($T_s$) & $\SI{44.5}{\celsius}$ & --- & $\SI{58.0}{\celsius}$ & $+30.34\%$ \\
+    \hline
+  \end{tabular}%
+  }
+  \vspace{0.15cm}\\
+  %\footnotesize{$^{\dagger}$Discrepancia atribuible a la pendiente exponencial pronunciada de $I_C(V_{BE})$ en las dobles junturas integradas de los Darlington TIP122/127 respecto del modelo SPICE ideal.}
+\end{table}

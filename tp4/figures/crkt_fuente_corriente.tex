@@ -1,0 +1,36 @@
+\begin{tikzpicture}[scale=0.95, every node/.style={transform shape}]
+  % Riel de alimentacion positiva +15V
+  \draw (-2.6, 3.2) to[short, o-] (3.4, 3.2) node[right] {$+V_{CC}\ (+\SI{15}{\volt})$};
+
+  % Transistor de paso Q2 (PNP) centrado en (1.8, 0)
+  \draw (1.8, 0) node[pnp] (q_pass) {};
+  \node[right=0.25cm, align=left] at (2.1, 0) {$Q_2$\\\scriptsize (BC327)};
+
+  % Resistor de sensado RE = 390 ohm vertical desde emisor de Q2 a +15V
+  \draw (q_pass.emitter) to[R, l_=$R_E\ (\SI{390}{\ohm})$] (1.8, 3.2);
+  \draw (1.8, 3.2) node[circ] {};
+
+  % Salida de corriente constante por colector de Q2 (vertical)
+  \draw (q_pass.collector) to[short, -o] (1.8, -2.6)
+        node[below] {$+I_Q\ (\SI{1.72}{\milli\ampere})$};
+
+  % Transistor de control Q1 (PNP espejado) centrado en (-1.0, 0.77)
+  \draw (-1.0, 0.77) node[pnp, xscale=-1] (q_sense) {};
+  \node[left=0.25cm, align=right] at (-1.3, 0.77) {$Q_1$\\\scriptsize (BC327)};
+
+  % Emisor de Q1 vertical a +15V
+  \draw (q_sense.emitter) to[short] (-1.0, 3.2);
+  \draw (-1.0, 3.2) node[circ] {};
+
+  % Base de Q1 conectada horizontalmente al emisor de Q2
+  \draw (q_sense.base) to[short] (q_pass.emitter);
+  \draw (q_pass.emitter) node[circ] {};
+
+  % Colector de Q1 conectado horizontalmente a la base de Q2 a y = 0
+  \draw (q_sense.collector) to[short] (q_pass.base);
+
+  % Resistor de polarización Rbias = 10k alineado con el colector de Q1
+  % con GND a la misma altura exacta que el terminal +IQ (y = -2.6)
+  \draw (q_sense.collector) node[circ] {}
+        to[R, l_=$R_{\text{bias}}\ (\SI{10}{\kilo\ohm})$] (-1.0, -2.6) node[ground] {};
+\end{tikzpicture}

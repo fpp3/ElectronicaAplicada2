@@ -3014,6 +3014,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 165.1 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "5203f78c-bd9d-4bb5-951a-0c83e8d7df2e")
 		)
@@ -3110,6 +3121,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=C 2=B 3=E"
+			(at 100.33 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 100.33 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -3247,6 +3269,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 153.67 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "39dc7b12-243b-422a-b1eb-26eb78d5625d")
 		)
@@ -3303,7 +3336,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "560"
+		(property "Value" "390"
 			(at 68.58 78.7399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3347,6 +3380,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 66.04 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "ed612d17-6fed-422b-90b0-4ff9394e8fc9")
 		)
@@ -3358,13 +3402,6 @@
 				(path "/575d2c4d-166b-4823-8620-39df449a3f3f/5e788c1d-24ec-410a-ad5f-d3bba515788f"
 					(reference "R201")
 					(unit 1)
-					(variant
-						(name "spk_10w")
-						(field
-							(name "Value")
-							(value "390")
-						)
-					)
 				)
 			)
 		)
@@ -3427,6 +3464,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 261.62 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 261.62 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -3509,6 +3557,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 173.99 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 173.99 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -3648,6 +3707,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 198.12 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "3"
 			(uuid "0de198b2-0553-42d3-b697-07ce33dcfe5f")
 		)
@@ -3723,6 +3793,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 165.1 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 165.1 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -3859,6 +3940,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 241.3 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "250dd3b7-30ee-4d25-ba72-07d86d567f43")
 		)
@@ -3949,6 +4041,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 173.99 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 173.99 97.79 0)
 			(hide yes)
 			(show_name no)
@@ -4088,6 +4191,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 198.12 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "3"
 			(uuid "272e435b-d960-4819-baa2-2522eb387661")
 		)
@@ -4173,6 +4287,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 200.66 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "54d0efa5-76c8-4603-af8f-90d9ee9e1c8d")
 		)
@@ -4211,7 +4336,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "2k2"
+		(property "Value" "22k"
 			(at 81.28 116.8399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4245,6 +4370,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 78.74 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 78.74 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -4293,7 +4429,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2k2"
+		(property "Value" "22k"
 			(at 100.33 116.8399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4327,6 +4463,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 97.79 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 97.79 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -4477,6 +4624,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 107.95 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "852a2be7-d441-4f57-95af-c1fb43b6978e")
 		)
@@ -4563,6 +4721,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 119.38 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "e034e6db-2919-4315-a6b8-0f9668ca0227")
 		)
@@ -4636,6 +4805,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 250.19 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 250.19 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -4770,6 +4950,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 226.06 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "250dd3b7-30ee-4d25-ba72-07d86d567f44")
 		)
@@ -4826,7 +5017,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "27k"
+		(property "Value" "33k"
 			(at 132.08 87.6299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4870,6 +5061,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 129.54 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "f15d0669-47ef-425c-aed1-1ac342ca4aff")
 		)
@@ -4881,13 +5083,6 @@
 				(path "/575d2c4d-166b-4823-8620-39df449a3f3f/5e788c1d-24ec-410a-ad5f-d3bba515788f"
 					(reference "R205")
 					(unit 1)
-					(variant
-						(name "spk_10w")
-						(field
-							(name "Value")
-							(value "33k")
-						)
-					)
 				)
 			)
 		)
@@ -4959,6 +5154,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 200.66 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "e1b1a829-ffbc-4d5e-97df-29ee32f8873a")
 		)
@@ -4997,7 +5203,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "560"
+		(property "Value" "390"
 			(at 113.03 78.7399 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5041,6 +5247,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 110.49 77.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "62c98a9e-c607-454a-bf86-f730155f8c5e")
 		)
@@ -5052,13 +5269,6 @@
 				(path "/575d2c4d-166b-4823-8620-39df449a3f3f/5e788c1d-24ec-410a-ad5f-d3bba515788f"
 					(reference "R204")
 					(unit 1)
-					(variant
-						(name "spk_10w")
-						(field
-							(name "Value")
-							(value "390")
-						)
-					)
 				)
 			)
 		)
@@ -5086,7 +5296,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "6k8"
+		(property "Value" "3k9"
 			(at 132.08 100.3299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5130,6 +5340,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 129.54 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "fe71bc0c-7bba-4d78-b648-abe51dc72117")
 		)
@@ -5141,13 +5362,6 @@
 				(path "/575d2c4d-166b-4823-8620-39df449a3f3f/5e788c1d-24ec-410a-ad5f-d3bba515788f"
 					(reference "R206")
 					(unit 1)
-					(variant
-						(name "spk_10w")
-						(field
-							(name "Value")
-							(value "3k9")
-						)
-					)
 				)
 			)
 		)
@@ -5267,6 +5481,17 @@
 			)
 		)
 		(property "Sim.Type" "GUMMELPOON"
+			(at 76.2 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 76.2 90.17 0)
 			(hide yes)
 			(show_name no)
@@ -5420,6 +5645,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 68.58 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "711498f5-d7dd-4d8e-a62b-7a5ef64d1a97")
 		)
@@ -5553,6 +5789,17 @@
 			)
 		)
 		(property "Sim.Type" "GUMMELPOON"
+			(at 182.88 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 182.88 90.17 0)
 			(hide yes)
 			(show_name no)

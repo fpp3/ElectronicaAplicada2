@@ -2818,6 +2818,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 124.46 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "9"
 			(uuid "b61f88e1-d230-44b5-af1d-4f343c79212b")
 		)
@@ -2925,6 +2936,17 @@
 		)
 		(property "Description" "Resistor"
 			(at 41.91 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 41.91 156.21 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3058,6 +3080,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 66.04 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "13"
 			(uuid "4f12bf41-28f8-4369-a2c7-528fa2c06798")
 		)
@@ -3174,6 +3207,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 107.95 144.78 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "7bbc7280-1f7b-4637-bc88-56ef3008aac3")
 		)
@@ -3245,6 +3289,17 @@
 		)
 		(property "Description" "Unpolarized capacitor"
 			(at 130.81 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 130.81 113.03 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3368,6 +3423,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 11=11 12=12 13=13 14=14"
+			(at 162.56 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 162.56 153.67 0)
 			(hide yes)
 			(show_name no)
@@ -3538,6 +3604,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 250.19 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "9"
 			(uuid "b61f88e1-d230-44b5-af1d-4f343c79212d")
 		)
@@ -3698,6 +3775,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 162.56 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "13"
 			(uuid "4f12bf41-28f8-4369-a2c7-528fa2c06799")
 		)
@@ -3814,6 +3902,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 130.81 76.2 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "d3b07e62-b0ca-4334-8503-98fb59b01476")
 		)
@@ -3897,6 +3996,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 109.22 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "28192caa-3bb5-4416-96f6-1aeafc9a3123")
 		)
@@ -3968,6 +4078,17 @@
 		)
 		(property "Description" "Unpolarized capacitor"
 			(at 146.05 113.03 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 146.05 113.03 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4060,6 +4181,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 120.65 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "3ab4732b-20fb-41ea-93db-2809aff3b95f")
 		)
@@ -4131,6 +4263,17 @@
 		)
 		(property "Description" "Unpolarized capacitor"
 			(at 146.05 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 146.05 64.77 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4220,6 +4363,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 92.71 156.21 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "6ca878d2-c26f-4c3a-93e3-96166ad85bff")
 		)
@@ -4292,6 +4446,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 60.96 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 60.96 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -4384,6 +4549,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 72.39 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "bd8dbcfd-f80a-4af7-ba97-6eca7e5bb3cc")
 		)
@@ -4455,6 +4631,17 @@
 		)
 		(property "Description" "Resistor"
 			(at 233.68 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 233.68 64.77 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4546,6 +4733,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 63.5 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "fe2ad803-2250-427a-8113-8e22b0b4614f")
 		)
@@ -4617,6 +4815,17 @@
 		)
 		(property "Description" "Unpolarized capacitor"
 			(at 107.95 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 107.95 156.21 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4740,6 +4949,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 11=11 12=12 13=13 14=14"
+			(at 66.04 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 66.04 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -4899,6 +5119,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 220.98 76.2 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "50d162e3-1eb8-4d0b-9996-07950b3ee863")
 		)
@@ -4973,6 +5204,17 @@
 		)
 		(property "Description" "Resistor"
 			(at 162.56 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 162.56 144.78 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5064,6 +5306,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 240.03 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "529f10ca-194a-4580-913f-fc9c5bd50c1b")
 		)
@@ -5135,6 +5388,17 @@
 		)
 		(property "Description" "Unpolarized capacitor"
 			(at 57.15 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 57.15 144.78 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5257,6 +5521,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 220.98 104.14 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "f8aa5f2b-c7e3-4326-a298-7fbb280766de")
 		)
@@ -5331,6 +5606,17 @@
 		)
 		(property "Description" "Resistor"
 			(at 233.68 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 233.68 90.17 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5420,6 +5706,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 57.15 156.21 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "37397a07-ef30-4a34-9feb-4bc640e98d13")
 		)
@@ -5491,6 +5788,17 @@
 		)
 		(property "Description" "Resistor"
 			(at 250.19 64.77 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 250.19 64.77 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5614,6 +5922,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 11=11 12=12 13=13 14=14"
+			(at 162.56 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 162.56 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -5786,6 +6105,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 86.36 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "9"
 			(uuid "b61f88e1-d230-44b5-af1d-4f343c79212e")
 		)
@@ -5935,6 +6265,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 220.98 90.17 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "55bed25b-0af8-4234-9337-82a7fad0e4c1")
 		)
@@ -6009,6 +6350,17 @@
 		)
 		(property "Description" "Resistor"
 			(at 146.05 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 146.05 101.6 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6098,6 +6450,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 146.05 76.2 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "675ee2c9-4703-48ba-8847-92425fef1ecd")
 		)
@@ -6169,6 +6532,17 @@
 		)
 		(property "Description" "Resistor"
 			(at 233.68 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 233.68 104.14 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6258,6 +6632,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 144.78 151.13 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "92fcc7c5-03e6-4502-abb9-2223c1b11d66")
 		)
@@ -6330,6 +6715,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 152.4 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 152.4 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -6422,6 +6818,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 114.3 163.83 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "43258806-7298-45d7-b9f8-465dbd595044")
 		)
@@ -6493,6 +6900,17 @@
 		)
 		(property "Description" "Resistor"
 			(at 233.68 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
+			(at 233.68 76.2 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6628,6 +7046,17 @@
 				)
 			)
 		)
+		(property "Sim.Params" ""
+			(at 100.33 35.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "13"
 			(uuid "4f12bf41-28f8-4369-a2c7-528fa2c0679c")
 		)
@@ -6736,6 +7165,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 152.4 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 152.4 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -6860,6 +7300,17 @@
 			)
 		)
 		(property "Sim.Pins" "1=1 2=2 3=3 4=4 5=5 6=6 7=7 8=8 9=9 10=10 11=11 12=12 13=13 14=14"
+			(at 73.66 153.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Params" ""
 			(at 73.66 153.67 0)
 			(hide yes)
 			(show_name no)
